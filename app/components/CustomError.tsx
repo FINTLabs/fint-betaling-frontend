@@ -9,6 +9,7 @@ import {
   VStack,
 } from "@navikt/ds-react";
 import React from "react";
+import { useHref } from "react-router";
 
 interface CustomErrorPageProps {
   statusCode?: number;
@@ -21,6 +22,8 @@ const CustomErrorPage: React.FC<CustomErrorPageProps> = ({
   statusTitle = "Beklager, noe gikk galt.",
   errorData = "unknown",
 }) => {
+  const dashboardHref = useHref("/");
+
   const formatErrorData = (data: string): string => {
     try {
       const parsed = JSON.parse(data);
@@ -76,9 +79,9 @@ const CustomErrorPage: React.FC<CustomErrorPageProps> = ({
                 </Link>
                 .
               </BodyShort>
-              <Link href="/" className="navds-link">
-                <Button>Gå til Dashboard</Button>
-              </Link>
+              <Button as="a" href={dashboardHref} role="link">
+                Gå til Dashboard
+              </Button>
             </div>
 
             {statusCode != 403 && (
