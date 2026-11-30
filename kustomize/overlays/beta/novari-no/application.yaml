@@ -30,8 +30,8 @@ spec:
   resources:
     limits:
       memory: "512Mi"
-      cpu: "500m"
+      cpu: "1Gi"
     requests:
       memory: "256Mi"
-      cpu: "250m"
+      cpu: "1Gi"
   restartPolicy: Always
