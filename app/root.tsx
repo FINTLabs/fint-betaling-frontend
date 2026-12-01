@@ -47,14 +47,14 @@ if (import.meta.env.DEV && import.meta.env.VITE_MOCK_CYPRESS === "true") {
   if (typeof window !== "undefined") {
     console.log("RUNNING WITH MOCK ENVIRONMENT IN BROWSER");
     // Browser environment
-    const { worker } = await import("../cypress/mocks/browser");
+    const { worker } = await import("../test/mocks/browser");
     await worker.start();
     //eslint-disable-next-line @typescript-eslint/no-explicit-any
     (window as any).__mswReady = true;
   } else {
     console.log("RUNNING WITH MOCK ENVIRONMENT IN NODE");
     // Node.js environment (server-side)
-    const { server: nodeServer } = await import("../cypress/mocks/server");
+    const { server: nodeServer } = await import("../test/mocks/server");
     server = nodeServer;
     server.listen();
   }

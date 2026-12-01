@@ -1,4 +1,5 @@
 import { Box, Checkbox, CheckboxGroup, Table } from "@navikt/ds-react";
+import { useEffect, useState } from "react";
 import type { IClassGroup, ICustomer } from "~/types/group";
 
 interface GroupRecipientsTableProps {
@@ -31,7 +32,12 @@ export function GroupRecipientsTable({
   onToggleRecipient,
   onToggleGroup,
 }: GroupRecipientsTableProps) {
+  const [hydrated, setHydrated] = useState(false);
   const selectedCustomerIds = selectedRecipients.map((r) => r.id);
+
+  useEffect(() => {
+    setHydrated(true);
+  }, []);
 
   return (
     <Box>
@@ -107,12 +113,13 @@ export function GroupRecipientsTable({
                   )
                 }
                 expansionDisabled={
-                  !group.customers || group.customers.length === 0
+                  !hydrated || !group.customers || group.customers.length === 0
                 }
               >
                 <Table.DataCell>
                   <Checkbox
                     checked={checkboxState.checked}
+                    disabled={!hydrated}
                     indeterminate={checkboxState.indeterminate}
                     onChange={(event) => {
                       onToggleGroup(

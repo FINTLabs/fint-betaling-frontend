@@ -57,7 +57,7 @@ docker run -p 8000:8000 fint-betaling-frontend
 | `npm run build` | Production build |
 | `npm run start` | Run production server |
 | `npm run test` | Unit tests |
-| `npm run cypress` | End-to-end tests |
+| `npx playwright test` | End-to-end tests |
 | `npm run lint` | Lint code |
 | `npm run typecheck` | TypeScript check |
 

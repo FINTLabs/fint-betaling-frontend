@@ -10,8 +10,6 @@
     "typecheck": "react-router typegen && tsc",
     "test": "vitest run --pool=forks --maxWorkers=1",
     "coverage": "vitest run --coverage",
-    "cypress": "cypress run",
-    "cypress:open": "cypress open",
     "lint": "eslint ."
   },
   "dependencies": {
@@ -27,6 +25,8 @@
     "react-router": "8.5.2"
   },
   "devDependencies": {
+    "@eslint/js": "^9.37.0",
+    "@playwright/test": "^1.65.1",
     "@react-router/dev": "8.5.2",
     "@tailwindcss/vite": "^4.1.13",
     "@testing-library/react": "^16.3.2",
@@ -34,7 +34,9 @@
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitest/coverage-v8": "^4.1.6",
-    "cypress": "^15.11.0",
+    "eslint": "^9.39.4",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "msw": "^2.12.10",
@@ -44,11 +46,7 @@
     "typescript-eslint": "^8.59.3",
     "vite": "^8.0.16",
     "vitest": "^4.1.6",
-    "wait-on": "^9.0.10",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "eslint": "^9.39.4",
-    "@eslint/js": "^9.37.0"
+    "wait-on": "^9.0.10"
   },
   "msw": {
     "workerDirectory": [
