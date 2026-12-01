@@ -1,8 +1,9 @@
-import {Box, FormSummary, VStack,} from "@navikt/ds-react";
-import {StepNavigation} from "./StepNavigation";
-import type {ICustomer} from "~/types/group";
-import type {ISelectedProduct} from "~/types/product";
-import {formatCurrency, formatPrice} from "~/utils/variousFormats";
+import { Box, Button, FormSummary, List, VStack } from "@navikt/ds-react";
+import { StepNavigation } from "./StepNavigation";
+import type { ICustomer } from "~/types/group";
+import type { ISelectedProduct } from "~/types/product";
+import { formatCurrency, formatPrice } from "~/utils/variousFormats";
+import { useState } from "react";
 // import AnalyticsApi from "~/api/AnalyticsApi";
 
 interface SaveStepProps {
@@ -18,9 +19,8 @@ export function SaveStep({
   selectedProducts,
   onPrevious,
   onSendToFactoring,
-
 }: SaveStepProps) {
-
+  const [showFullList, setShowFullList] = useState(false);
   // Calculate total amount - use customPrice if set, otherwise itemPrice
   const totalAmount = selectedProducts.reduce((sum, product) => {
     const price =
@@ -31,17 +31,10 @@ export function SaveStep({
   }, 0);
 
   const handleSave = async () => {
-    // void AnalyticsApi.trackButtonClick(
-    //     "save-invoice-button",
-    //     location.pathname,
-    //     "unknown",
-    // );
-
     const formData = new FormData();
     formData.append("actionType", "SAVE_INVOICES");
     onSendToFactoring(formData);
   };
-
 
   return (
     <VStack gap="space-8">
@@ -53,17 +46,28 @@ export function SaveStep({
         <FormSummary.Answers>
           {/* Recipients Section */}
           <FormSummary.Answer>
-            <FormSummary.Label>Mottakere</FormSummary.Label>
+            <FormSummary.Label>
+              Mottakere ({selectedRecipients.length})
+            </FormSummary.Label>
             {selectedRecipients.length === 0 ? (
               <FormSummary.Value>Ingen mottakere valgt</FormSummary.Value>
             ) : (
-              <>
-                {selectedRecipients.map((recipient) => (
-                  <FormSummary.Value key={recipient.id}>
-                    {recipient.name}
-                  </FormSummary.Value>
-                ))}
-              </>
+              <List as="ul" size="small">
+                {selectedRecipients
+                  .slice(0, showFullList ? selectedRecipients.length : 5)
+                  .map((recipient) => (
+                    <List.Item key={recipient.id}>{recipient.name}</List.Item>
+                  ))}
+                {selectedRecipients.length > 5 && (
+                  <Button
+                    variant="tertiary"
+                    onClick={() => setShowFullList(!showFullList)}
+                    size={"small"}
+                  >
+                    {showFullList ? "Vis mindre" : "Vis alle"}
+                  </Button>
+                )}
+              </List>
             )}
           </FormSummary.Answer>
 
@@ -150,8 +154,6 @@ export function SaveStep({
           </Box>
         </FormSummary.Footer>
       </FormSummary>
-
-
     </VStack>
   );
 }

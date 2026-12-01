@@ -3,7 +3,7 @@ import { NovariFooter } from "novari-frontend-components";
 import React from "react";
 
 import "@navikt/ds-css";
-import { footerLinksNotLoggedIn } from "~/components/MenuConfig";
+import {footerLinks} from "~/components/MenuConfig";
 import { Logo } from "~/styles/Logo";
 
 export function CustomErrorLayout({ children }: { children: React.ReactNode }) {
@@ -12,7 +12,7 @@ export function CustomErrorLayout({ children }: { children: React.ReactNode }) {
       footer={
         <Box padding="space-2" as="footer" className={"novari-footer"}>
           <Page.Block gutters width="lg">
-            <NovariFooter links={footerLinksNotLoggedIn} />
+            <NovariFooter links={footerLinks} />
           </Page.Block>
         </Box>
       }

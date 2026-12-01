@@ -5,13 +5,13 @@ import school from "../../fixtures/school.json";
 import teachingGroups from "../../fixtures/teaching-groups.json";
 
 export const groupHandlers = [
-  http.get(`${API_URL}/api/group/basis-group`, () => {
+  http.get(`${API_URL}/novari/api/group/basis-group`, () => {
     return HttpResponse.json(basisGroups);
   }),
-  http.get(`${API_URL}/api/group/teaching-group`, () => {
+  http.get(`${API_URL}/novari/api/group/teaching-group`, () => {
     return HttpResponse.json(teachingGroups);
   }),
-  http.get(`${API_URL}/api/group/school`, () => {
+  http.get(`${API_URL}/novari/api/group/school`, () => {
     return HttpResponse.json(school);
   }),
 ];
