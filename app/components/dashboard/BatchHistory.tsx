@@ -20,7 +20,7 @@ export function BatchHistory({ batches, loading, error }: BatchHistoryProps) {
   return (
     <VStack gap="space-4" align="start">
       <Heading size="medium" level="3" spacing>
-        Batch historikk
+          Sist fakturert
       </Heading>
       <Box
         borderColor="neutral-subtle"

@@ -30,7 +30,8 @@ vi.mock("./StepNavigation", () => ({
   },
 }));
 
-vi.mock("@navikt/ds-react", () => {
+vi.mock(import("@navikt/ds-react"), async (importOriginal) => {
+  const { Button, List } = await importOriginal();
   const Box = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
   const VStack = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
   const FormSummary = ({ children }: { children: React.ReactNode }) => (
@@ -46,7 +47,7 @@ vi.mock("@navikt/ds-react", () => {
   FormSummary.Value = ({ children }: { children: React.ReactNode }) => <span>{children}</span>;
   FormSummary.Footer = ({ children }: { children: React.ReactNode }) => <footer>{children}</footer>;
 
-  return { Box, FormSummary, VStack };
+  return { Box, Button, FormSummary, List, VStack };
 });
 
 describe("SaveStep", () => {

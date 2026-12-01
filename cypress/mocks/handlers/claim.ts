@@ -17,28 +17,42 @@ const countByStatus: Record<string, number> = {
 };
 
 export const claimHandlers = [
-  http.get(`${API_URL}/api/claim`, ({ request }) => {
-    const url = new URL(request.url);
-    const status = url.searchParams.get("status");
-    return HttpResponse.json(status === "STORED" ? claimsStored : claims);
+  http.get(`${API_URL}/novari/api/claim`, ({ request }) => {
+    const status = new URL(request.url).searchParams.get("status");
+    const requestedStatuses = (status ?? "")
+        .split(",")
+        .map((value) => value.trim().toUpperCase())
+        .filter(Boolean);
+
+    if (requestedStatuses.length === 0) {
+      return HttpResponse.json(claims);
+    }
+
+    if (requestedStatuses.length === 1 && requestedStatuses[0] === "STORED") {
+      return HttpResponse.json(claimsStored);
+    }
+
+    return HttpResponse.json(
+        claims.filter((claim) => requestedStatuses.includes(claim.claimStatus)),
+    );
   }),
 
-  http.post(`${API_URL}/api/claim`, () => {
+  http.post(`${API_URL}/novari/api/claim`, () => {
     return HttpResponse.json([{ orderNumber: 3001, claimStatus: "STORED" }]);
   }),
 
-  http.post(`${API_URL}/api/claim/send`, () => {
+  http.post(`${API_URL}/novari/api/claim/send`, () => {
     return HttpResponse.json([{ orderNumber: 2001, claimStatus: "SENT" }]);
   }),
 
-  http.delete(`${API_URL}/api/claim/order-number/:orderNumber`, ({ params }) => {
+  http.delete(`${API_URL}/novari/api/claim/order-number/:orderNumber`, ({ params }) => {
     return HttpResponse.json({
       orderNumber: params.orderNumber,
       claimStatus: "CANCELLED",
     });
   }),
 
-  http.get(`${API_URL}/api/claim/count/by-status/:status`, ({ params }) => {
+  http.get(`${API_URL}/novari/api/claim/count/by-status/:status`, ({ params }) => {
     const status = String(params.status ?? "");
     return HttpResponse.json(countByStatus[status] ?? 0);
   }),
