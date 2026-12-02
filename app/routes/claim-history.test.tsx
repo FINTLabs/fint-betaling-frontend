@@ -119,19 +119,19 @@ vi.mock("~/components/claim-history/ClaimHistoryActions", () => ({
 vi.mock("~/components/claim-history/ClaimHistoryTable", () => ({
   ClaimHistoryTable: ({
     claims,
-    disabled,
+    isBatchRunning,
     emptyMessage,
     onSelectClaim,
   }: {
     claims: Array<{ orderNumber: number }>;
-    disabled?: boolean;
+    isBatchRunning?: boolean;
     emptyMessage: string;
     onSelectClaim: (id: string, checked: boolean) => void;
   }) => (
     <div>
       <div>tableClaims:{claims.length}</div>
       <div>{emptyMessage}</div>
-      <button disabled={disabled} onClick={() => onSelectClaim("123", true)}>
+      <button disabled={isBatchRunning} onClick={() => onSelectClaim("123", true)}>
         select-123
       </button>
     </div>
