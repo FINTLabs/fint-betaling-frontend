@@ -175,4 +175,30 @@ describe("ClaimHistoryTable", () => {
     expect(onSelectClaim).toHaveBeenCalledTimes(1);
     expect(onSelectClaim).toHaveBeenCalledWith("201", true);
   });
+
+  it("disables only STORED checkboxes when a batch is running", () => {
+    const props = {
+      claims: [
+        makeClaim({ orderNumber: 201, claimStatus: "STORED" }),
+        makeClaim({ orderNumber: 202, claimStatus: "SEND_ERROR" }),
+        makeClaim({ orderNumber: 203, claimStatus: "ACCEPT_ERROR" }),
+      ],
+      selectedClaimIds: [],
+      onSelectAll: vi.fn(),
+      onSelectClaim: vi.fn(),
+      allSelected: false,
+      someSelected: false,
+    };
+    const { rerender } = render(<ClaimHistoryTable {...props} disabled />);
+    const getCheckbox = (id: number) =>
+      screen.getByRole<HTMLInputElement>("checkbox", { name: `Velg ${id}` });
+
+    expect(getCheckbox(201).disabled).toBe(true);
+    expect(getCheckbox(202).disabled).toBe(false);
+    expect(getCheckbox(203).disabled).toBe(false);
+
+    rerender(<ClaimHistoryTable {...props} />);
+
+    expect(getCheckbox(201).disabled).toBe(false);
+  });
 });

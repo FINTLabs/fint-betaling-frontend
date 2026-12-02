@@ -15,6 +15,7 @@ interface OrderHistoryTableProps {
   allSelected: boolean;
   someSelected: boolean;
   emptyMessage?: string;
+  disabled?:boolean
 }
 
 export function ClaimHistoryTable({
@@ -25,6 +26,7 @@ export function ClaimHistoryTable({
   allSelected,
   someSelected,
   emptyMessage = "Ingen ordrer tilgjengelig",
+    disabled=false,
 }: OrderHistoryTableProps) {
   const groupedOrders = useMemo(() => {
     const groups: Array<{ date: string; orders: IClaim[] }> = [];
@@ -150,6 +152,7 @@ export function ClaimHistoryTable({
                           }}
                           hideLabel
                           onClick={(e) => e.stopPropagation()}
+                          disabled={disabled && order.claimStatus === "STORED"}
                         >
                           Velg {order.orderNumber}
                         </Checkbox>

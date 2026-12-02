@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   cancelClaim: vi.fn(),
   sendClaimsToSystem: vi.fn(),
   useLoaderData: vi.fn(),
+  useClaimBatch: vi.fn(),
   submit: vi.fn(),
   sendOrders: vi.fn(),
 }));
@@ -97,27 +98,27 @@ vi.mock("~/components/PageHeader", () => ({
 
 vi.mock("~/components/ClaimBatchStatus", () => ({
   ClaimBatchStatus: () => null,
-  useClaimBatch: () => ({
-    locked: false,
-    send: mocks.sendOrders,
-    sendError: false,
-  }),
+  useClaimBatch: mocks.useClaimBatch,
 }));
 
 vi.mock("~/components/claim-history/ClaimHistoryTable", () => ({
   ClaimHistoryTable: ({
     claims,
+    disabled,
     emptyMessage,
     onSelectClaim,
   }: {
     claims: Array<{ orderNumber: number }>;
+    disabled?: boolean;
     emptyMessage: string;
     onSelectClaim: (claimId: string, checked: boolean) => void;
   }) => (
     <div>
       <div>claims:{claims.length}</div>
       <div>{emptyMessage}</div>
-      <button onClick={() => onSelectClaim("101", true)}>select-101</button>
+      <button disabled={disabled} onClick={() => onSelectClaim("101", true)}>
+        select-101
+      </button>
     </div>
   ),
 }));
@@ -226,6 +227,12 @@ describe("claim-pending action", () => {
 describe("ClaimPending component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.useClaimBatch.mockReturnValue({
+      locked: false,
+      progress: null,
+      send: mocks.sendOrders,
+      sendError: false,
+    });
     mocks.useLoaderData.mockReturnValue({
       pendingClaims: [makeClaim(101), makeClaim(202)],
     });
@@ -239,6 +246,24 @@ describe("ClaimPending component", () => {
       target: { value: "101" },
     });
     expect(screen.getByText("claims:1")).toBeTruthy();
+  });
+
+  it.each([
+    ["QUEUED", false],
+    ["RUNNING", true],
+    ["COMPLETED", false],
+  ])("sets the table selection lock for a %s batch", (status, disabled) => {
+    mocks.useClaimBatch.mockReturnValue({
+      locked: status !== "COMPLETED",
+      progress: { status },
+      send: mocks.sendOrders,
+      sendError: false,
+    });
+
+    render(<ClaimPending />);
+
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "select-101" }).disabled)
+      .toBe(disabled);
   });
 
   it("sends the selected orders and clears selection on acceptance", async () => {

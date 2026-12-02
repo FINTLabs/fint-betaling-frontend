@@ -1,14 +1,30 @@
-import {BodyShort, Box, Button, HStack, TextField, VStack} from "@navikt/ds-react";
-import React, {useMemo, useState} from "react";
-import type {IClaim} from "~/types/claim";
-import {PageHeader} from "~/components/PageHeader";
-import {type ActionFunction, type LoaderFunctionArgs, useFetcher, useLoaderData,} from "react-router";
-import {selectOrgCookie} from "~/utils/cookie";
+import {
+  BodyShort,
+  Box,
+  Button,
+  HStack,
+  TextField,
+  VStack,
+} from "@navikt/ds-react";
+import React, { useMemo, useState } from "react";
+import type { IClaim } from "~/types/claim";
+import { PageHeader } from "~/components/PageHeader";
+import {
+  type ActionFunction,
+  type LoaderFunctionArgs,
+  useFetcher,
+  useLoaderData,
+} from "react-router";
+import { selectOrgCookie } from "~/utils/cookie";
 import MeApi from "~/api/MeApi";
 import ClaimApi from "~/api/ClaimApi";
-import {ClaimHistoryTable} from "~/components/claim-history/ClaimHistoryTable";
-import {NovariConfirmAction, NovariToaster, useAlerts,} from "novari-frontend-components";
-import {ClaimBatchStatus, useClaimBatch} from "~/components/ClaimBatchStatus";
+import { ClaimHistoryTable } from "~/components/claim-history/ClaimHistoryTable";
+import {
+  NovariConfirmAction,
+  NovariToaster,
+  useAlerts,
+} from "novari-frontend-components";
+import { ClaimBatchStatus, useClaimBatch } from "~/components/ClaimBatchStatus";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const cookieHeader = request.headers.get("Cookie");
@@ -46,7 +62,7 @@ export const action: ActionFunction = async ({ request }) => {
   const cookieOrgNumber = await selectOrgCookie.parse(cookieHeader);
   const user = await MeApi.fetchMe(request);
   const selectedOrg =
-      cookieOrgNumber ?? user.organisationUnits[0]?.organisationNumber;
+    cookieOrgNumber ?? user.organisationUnits[0]?.organisationNumber;
 
   if (!selectedOrg) {
     return {
@@ -83,9 +99,9 @@ export const action: ActionFunction = async ({ request }) => {
       break;
     case "SEND_TO_FACTORING":
       response = ClaimApi.sendClaimsToSystem(
-          request,
-          selectedOrg,
-          inputSelectedClaimIds,
+        request,
+        selectedOrg,
+        inputSelectedClaimIds,
       );
       break;
     default:
@@ -105,7 +121,8 @@ export default function ClaimPending() {
   const fetcher = useFetcher();
   const actionData = fetcher.data;
   const { alertState } = useAlerts<IClaim>([], actionData, fetcher.state);
-  const { locked, send, sendError } = useClaimBatch();
+  const { locked, send, sendError, progress } = useClaimBatch();
+  const disableStoredSelection = progress?.status === "RUNNING";
 
   const { pendingClaims } = useLoaderData<{
     pendingClaims: IClaim[];
@@ -175,70 +192,59 @@ export default function ClaimPending() {
       <ClaimBatchStatus showInitialCheck />
 
       {sendError && (
-          <BodyShort role="alert">
-            Kunne ikke bekrefte sendingen. Sjekk ordrestatus før du prøver igjen.
-          </BodyShort>
+        <BodyShort role="alert">
+          Kunne ikke bekrefte sendingen. Sjekk ordrestatus før du prøver igjen.
+        </BodyShort>
       )}
 
-      <div inert={locked}>
-        <VStack gap="space-20">
-
-      <HStack gap="space-4" wrap align="end">
-        <Box style={{ flex: 1, minWidth: "250px" }}>
-          <TextField
-            label="Søk etter ordrenummer"
-            size="small"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Søk etter ordrenummer"
-          />
-        </Box>
-        <Button
+      <VStack gap="space-20">
+        <HStack gap="space-4" wrap align="end">
+          <Box style={{ flex: 1, minWidth: "250px" }}>
+            <TextField
+              label="Søk etter ordrenummer"
+              size="small"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Søk etter ordrenummer"
+            />
+          </Box>
+          <Button
             variant="secondary"
             size="small"
             disabled={locked || selectedClaimIds.length === 0}
             onClick={() => void handleSend()}
-        >
-          Send ordre til fakturering
-        </Button>
-        {/*<Button*/}
-        {/*  variant="secondary"*/}
-        {/*  size="small"*/}
-        {/*  onClick={handleSendToFactoring}*/}
-        {/*  disabled={selectedClaimIds.length === 0}*/}
-        {/*>*/}
-        {/*  SEND ORDRE TIL FAKTURERING*/}
-        {/*</Button>*/}
-      </HStack>
+          >
+            Send ordre til fakturering
+          </Button>
+        </HStack>
 
-      <ClaimHistoryTable
-        claims={filteredClaims}
-        selectedClaimIds={selectedClaimIds}
-        onSelectAll={handleSelectAll}
-        onSelectClaim={handleSelectClaim}
-        allSelected={allSelected}
-        someSelected={someSelected}
-        emptyMessage={
-          filteredClaims.length === 0
-            ? "Ingen Ordrer funnet"
-            : "Ingen Ordrer tilgjengelig"
-        }
-      />
+        <ClaimHistoryTable
+          claims={filteredClaims}
+          selectedClaimIds={selectedClaimIds}
+          onSelectAll={handleSelectAll}
+          onSelectClaim={handleSelectClaim}
+          allSelected={allSelected}
+          someSelected={someSelected}
+          disabled={disableStoredSelection}
+          emptyMessage={
+            filteredClaims.length === 0
+              ? "Ingen Ordrer funnet"
+              : "Ingen Ordrer tilgjengelig"
+          }
+        />
 
-      <Box style={{ display: "flex", justifyContent: "flex-end" }}>
-        {selectedClaimIds.length > 0 && (
-          <NovariConfirmAction
-            buttonText="SLETT VALGTE"
-            buttonVariant="danger"
-            titleText="Slett ordre"
-            subTitleText={`Er du sikker på at du vil slette ${selectedClaimIds.length} element?`}
-            onConfirm={() => handleDeleteSelected()}
-          />
-        )}
-      </Box>
-    </VStack>
-      </div>
+        <Box style={{ display: "flex", justifyContent: "flex-end" }}>
+          {selectedClaimIds.length > 0 && (
+            <NovariConfirmAction
+              buttonText="SLETT VALGTE"
+              buttonVariant="danger"
+              titleText="Slett ordre"
+              subTitleText={`Er du sikker på at du vil slette ${selectedClaimIds.length} element?`}
+              onConfirm={() => handleDeleteSelected()}
+            />
+          )}
+        </Box>
+      </VStack>
     </VStack>
   );
 }
-
