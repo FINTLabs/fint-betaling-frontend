@@ -43,7 +43,8 @@ vi.mock("novari-frontend-components", () => ({
   }) => <button onClick={onConfirm}>{buttonText}</button>,
 }));
 
-vi.mock("@navikt/ds-react", () => ({
+vi.mock("@navikt/ds-react", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@navikt/ds-react")>(),
   Box: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   HStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   VStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
