@@ -1,6 +1,7 @@
 import type { ActionFunctionArgs, LoaderFunctionArgs } from "react-router";
 import { getDashboardOrganizationNumber } from "~/utils/dashboardOrganization.server";
 import { getRequestCookieHeaders } from "~/utils/requestCookie.server";
+import {claimBatchCookie, readClaimBatch} from "~/utils/claimBatchCookie.server";
 
 function backendUrl(path: string) {
     const base = import.meta.env.VITE_API_URL.replace(/\/+$/, "");
@@ -35,24 +36,47 @@ export async function action({ request, params }: ActionFunctionArgs) {
         signal: request.signal,
     });
 
-    const batchId = response.headers.get("batchid");
-    if (response.status === 201 && batchId) {
-        return Response.json({ batchId }, { status: 202 });
+    const batchId =
+        response.status === 201
+            ? response.headers.get("batchid")
+            : response.status === 202
+                ? (await response.clone().json().catch(() => null))?.batchId
+                : null;
+
+    if (typeof batchId === "string" && batchId) {
+        return Response.json({ batchId }, {
+            status: 202,
+            headers: {
+                "Cache-Control": "no-store",
+                "Set-Cookie": await claimBatchCookie.serialize({
+                    id: batchId,
+                    organisationNumber: schoolOrgId,
+                }),
+            },
+        });
     }
 
     return response;
 }
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
-    if (!params.batchId) {
-        return new Response(null, { status: 404 });
+    const batch = await readClaimBatch(request);
+    const batchId = params.batchId ?? batch?.id;
+    const headers = new Headers({ "Cache-Control": "no-store" });
+
+    if (!batchId) {
+        return new Response(null, { status: 404, headers });
     }
 
-    console.log("CHECKING STATUS WITH BATCH ID: ", params.batchId);
+    const trackedBatch = batch?.id === batchId ? batch : null;
+    const schoolOrgId =
+        trackedBatch?.organisationNumber ??
+        await getDashboardOrganizationNumber(request);
 
-    const schoolOrgId = await getDashboardOrganizationNumber(request);
+    console.log("CHECKING STATUS WITH BATCH ID: ", batchId);
+
     const response = await fetch(
-        backendUrl(`/${encodeURIComponent(params.batchId)}/status`),
+        backendUrl(`/${encodeURIComponent(batchId)}/status`),
         {
             headers: {
                 ...getRequestCookieHeaders(request),
@@ -62,20 +86,21 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         },
     );
 
-    const headers = {
-        "Content-Type": "application/json",
-        "Cache-Control": "no-store",
-    };
+    if (response.status === 404 && trackedBatch) {
+        headers.set("Set-Cookie", await claimBatchCookie.serialize("", { maxAge: 0 }));
+    }
+
     if (response.ok && response.body) {
         const { status, total, completed, sent, failed } = await response.json();
+
         return Response.json(
             { status, total, sent: completed ?? sent, failed },
             { status: response.status, headers },
         );
     }
 
-    return new Response(response.body, {
-        status: response.status,
-        headers,
-    });
+    const contentType = response.headers.get("Content-Type");
+    if (contentType) headers.set("Content-Type", contentType);
+
+    return new Response(response.body, { status: response.status, headers });
 }

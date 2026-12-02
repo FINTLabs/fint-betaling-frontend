@@ -77,6 +77,10 @@ vi.mock("~/components/PageHeader", () => ({
   PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));
 
+vi.mock("~/components/ClaimBatchStatus", () => ({
+  ClaimBatchStatus: () => null,
+}));
+
 vi.mock("~/components/claim-history/ClaimHistoryFilters", () => ({
   ClaimHistoryFilters: ({
     onDateFilterChange,

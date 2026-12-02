@@ -1,4 +1,4 @@
-import {Box, HStack, TextField, VStack} from "@navikt/ds-react";
+import {BodyShort, Box, Button, HStack, TextField, VStack} from "@navikt/ds-react";
 import React, {useMemo, useState} from "react";
 import type {IClaim} from "~/types/claim";
 import {PageHeader} from "~/components/PageHeader";
@@ -8,7 +8,7 @@ import MeApi from "~/api/MeApi";
 import ClaimApi from "~/api/ClaimApi";
 import {ClaimHistoryTable} from "~/components/claim-history/ClaimHistoryTable";
 import {NovariConfirmAction, NovariToaster, useAlerts,} from "novari-frontend-components";
-import {SendClaimsButton} from "~/components/SendClaimsButton";
+import {ClaimBatchStatus, useClaimBatch} from "~/components/ClaimBatchStatus";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const cookieHeader = request.headers.get("Cookie");
@@ -105,6 +105,7 @@ export default function ClaimPending() {
   const fetcher = useFetcher();
   const actionData = fetcher.data;
   const { alertState } = useAlerts<IClaim>([], actionData, fetcher.state);
+  const { locked, send, sendError } = useClaimBatch();
 
   const { pendingClaims } = useLoaderData<{
     pendingClaims: IClaim[];
@@ -156,6 +157,11 @@ export default function ClaimPending() {
     setSelectedClaimIds([]);
   };
 
+  async function handleSend() {
+    if (await send(selectedClaimIds)) {
+      setSelectedClaimIds([]);
+    }
+  }
   return (
     <VStack gap="space-20">
       <NovariToaster items={alertState} position={"top-right"} />
@@ -165,6 +171,17 @@ export default function ClaimPending() {
           "Søk på ordrenummer i feltet under. Oversikten viser kun ordrer du har opprettet."
         }
       />
+
+      <ClaimBatchStatus showInitialCheck />
+
+      {sendError && (
+          <BodyShort role="alert">
+            Kunne ikke bekrefte sendingen. Sjekk ordrestatus før du prøver igjen.
+          </BodyShort>
+      )}
+
+      <div inert={locked}>
+        <VStack gap="space-20">
 
       <HStack gap="space-4" wrap align="end">
         <Box style={{ flex: 1, minWidth: "250px" }}>
@@ -176,10 +193,14 @@ export default function ClaimPending() {
             placeholder="Søk etter ordrenummer"
           />
         </Box>
-        <SendClaimsButton
-            orderNumbers={selectedClaimIds}
-            onAccepted={() => setSelectedClaimIds([])}
-        />
+        <Button
+            variant="secondary"
+            size="small"
+            disabled={locked || selectedClaimIds.length === 0}
+            onClick={() => void handleSend()}
+        >
+          Send ordre til fakturering
+        </Button>
         {/*<Button*/}
         {/*  variant="secondary"*/}
         {/*  size="small"*/}
@@ -215,6 +236,8 @@ export default function ClaimPending() {
           />
         )}
       </Box>
+    </VStack>
+      </div>
     </VStack>
   );
 }

@@ -30,26 +30,6 @@ vi.mock("./StepNavigation", () => ({
   },
 }));
 
-vi.mock(import("@navikt/ds-react"), async (importOriginal) => {
-  const { Button, List } = await importOriginal();
-  const Box = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
-  const VStack = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
-  const FormSummary = ({ children }: { children: React.ReactNode }) => (
-    <section>{children}</section>
-  );
-  FormSummary.Header = ({ children }: { children: React.ReactNode }) => (
-    <header>{children}</header>
-  );
-  FormSummary.Heading = ({ children }: { children: React.ReactNode }) => <h2>{children}</h2>;
-  FormSummary.Answers = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
-  FormSummary.Answer = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
-  FormSummary.Label = ({ children }: { children: React.ReactNode }) => <strong>{children}</strong>;
-  FormSummary.Value = ({ children }: { children: React.ReactNode }) => <span>{children}</span>;
-  FormSummary.Footer = ({ children }: { children: React.ReactNode }) => <footer>{children}</footer>;
-
-  return { Box, Button, FormSummary, List, VStack };
-});
-
 describe("SaveStep", () => {
   it("renders selected recipients and products summary", () => {
     render(

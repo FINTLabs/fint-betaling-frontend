@@ -20,6 +20,7 @@ import {SelectAndPaging} from "~/components/SelectAndPaging";
 
 import type { loader as rootLoader } from "~/root";
 import type { loader as ordersLoader } from "./api.claim-history";
+import {ClaimBatchStatus} from "~/components/ClaimBatchStatus";
 
 const emptyClaims: IClaim[] = [];
 
@@ -215,6 +216,8 @@ export default function ClaimHistory() {
         title="Ordre historikk"
         description="Filtrer på dato, status eller skole i feltene under. "
       />
+
+      <ClaimBatchStatus />
 
       <HStack gap="space-4" wrap align="end">
         <ClaimHistoryFilters
