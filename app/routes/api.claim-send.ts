@@ -23,7 +23,7 @@ export async function action({ request, params }: ActionFunctionArgs) {
 
     const schoolOrgId = await getDashboardOrganizationNumber(request);
 
-    return fetch(backendUrl(""), {
+    const response = await fetch(backendUrl(""), {
         method: "POST",
         headers: {
             ...getRequestCookieHeaders(request),
@@ -34,6 +34,13 @@ export async function action({ request, params }: ActionFunctionArgs) {
         body: JSON.stringify(orders),
         signal: request.signal,
     });
+
+    const batchId = response.headers.get("batchid");
+    if (response.status === 201 && batchId) {
+        return Response.json({ batchId }, { status: 202 });
+    }
+
+    return response;
 }
 
 export async function loader({ request, params }: LoaderFunctionArgs) {
@@ -55,11 +62,20 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         },
     );
 
+    const headers = {
+        "Content-Type": "application/json",
+        "Cache-Control": "no-store",
+    };
+    if (response.ok && response.body) {
+        const { status, total, completed, sent, failed } = await response.json();
+        return Response.json(
+            { status, total, sent: completed ?? sent, failed },
+            { status: response.status, headers },
+        );
+    }
+
     return new Response(response.body, {
         status: response.status,
-        headers: {
-            "Content-Type": "application/json",
-            "Cache-Control": "no-store",
-        },
+        headers,
     });
 }

@@ -39,7 +39,10 @@ describe("claim send action", () => {
       headers: { Cookie: cookie },
       body,
     });
-    fetchMock.mockResolvedValueOnce(Response.json({ batchId: "batch-123" }, { status: 202 }));
+    fetchMock.mockResolvedValueOnce(new Response(null, {
+      status: 201,
+      headers: { batchid: "batch-123" },
+    }));
 
     const response = await action(routeArgs(request));
 
@@ -86,7 +89,13 @@ describe("batch status loader", () => {
   it("fetches the status URL with the batch ID encoded and disables caching", async () => {
     const request = new Request(`${proxyUrl}/batch%2F123`, { headers: { Cookie: cookie } });
     const progress = { status: "RUNNING", total: 2, sent: 1, failed: 0 };
-    fetchMock.mockResolvedValueOnce(Response.json(progress));
+    fetchMock.mockResolvedValueOnce(Response.json({
+      status: "RUNNING",
+      total: 2,
+      "in progress": 1,
+      completed: 1,
+      failed: 0,
+    }));
 
     const response = await loader(routeArgs(request, { batchId: "batch/123" }));
 
