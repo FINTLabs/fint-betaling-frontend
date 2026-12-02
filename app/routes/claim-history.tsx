@@ -92,7 +92,7 @@ export default function ClaimHistory() {
   const fetcher = useFetcher();
   const { data, load, state } = useFetcher<typeof ordersLoader>();
   const { progress } = useClaimBatch();
-  const disableStoredSelection = progress?.status === "RUNNING";
+  const isBatchRunning = progress?.status === "RUNNING";
 
   useEffect(() => {
     if (organisationNumber) {
@@ -237,6 +237,7 @@ export default function ClaimHistory() {
             selectedCount={selectedOrderIds.length}
             onResend={handleResend}
             claims={filteredClaimHistory}
+            isBatchRunning={isBatchRunning}
           />
         )}
       </HStack>
@@ -271,7 +272,7 @@ export default function ClaimHistory() {
             onSelectClaim={handleSelectOrder}
             allSelected={allSelected}
             someSelected={someSelected}
-            disabled={disableStoredSelection}
+            isBatchRunning={isBatchRunning}
             emptyMessage={
               claimHistory.length === 0
                 ? "Ingen ordrer funnet"

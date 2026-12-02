@@ -15,7 +15,7 @@ interface OrderHistoryTableProps {
   allSelected: boolean;
   someSelected: boolean;
   emptyMessage?: string;
-  disabled?:boolean
+  isBatchRunning?:boolean
 }
 
 export function ClaimHistoryTable({
@@ -26,7 +26,7 @@ export function ClaimHistoryTable({
   allSelected,
   someSelected,
   emptyMessage = "Ingen ordrer tilgjengelig",
-    disabled=false,
+    isBatchRunning=false,
 }: OrderHistoryTableProps) {
   const groupedOrders = useMemo(() => {
     const groups: Array<{ date: string; orders: IClaim[] }> = [];
@@ -61,14 +61,15 @@ export function ClaimHistoryTable({
         <Table.Header>
           <Table.Row>
             <Table.HeaderCell style={{ width: "60px" }}>
-              <Checkbox
-                checked={allSelected}
-                indeterminate={someSelected}
-                onChange={(e) => onSelectAll(e.target.checked)}
-                hideLabel
+              {!isBatchRunning &&  <Checkbox
+                  checked={allSelected}
+                  indeterminate={someSelected}
+                  onChange={(e) => onSelectAll(e.target.checked)}
+                  hideLabel
               >
                 Velg alle
-              </Checkbox>
+              </Checkbox>}
+
             </Table.HeaderCell>
             <Table.HeaderCell>Status</Table.HeaderCell>
             <Table.HeaderCell>Navn</Table.HeaderCell>
@@ -144,7 +145,7 @@ export function ClaimHistoryTable({
                       <Table.DataCell>
                         <Checkbox
                           checked={isSelected}
-                          readOnly={!isRowSelectable}
+                          readOnly={!isRowSelectable || isBatchRunning}
                           onChange={(e) => {
                             if (isRowSelectable) {
                               onSelectClaim(orderId, e.target.checked);

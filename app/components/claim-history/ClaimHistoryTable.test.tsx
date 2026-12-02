@@ -189,7 +189,7 @@ describe("ClaimHistoryTable", () => {
       allSelected: false,
       someSelected: false,
     };
-    const { rerender } = render(<ClaimHistoryTable {...props} disabled />);
+    const { rerender } = render(<ClaimHistoryTable {...props} isBatchRunning/>);
     const getCheckbox = (id: number) =>
       screen.getByRole<HTMLInputElement>("checkbox", { name: `Velg ${id}` });
 
