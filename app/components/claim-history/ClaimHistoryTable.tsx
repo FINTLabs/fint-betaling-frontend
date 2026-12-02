@@ -121,10 +121,12 @@ export function ClaimHistoryTable({
                 {batch.orders.map((order) => {
                   const orderId = order.orderNumber.toString();
                   const isSelected = selectedClaimIds.includes(orderId);
+                  const isRowDisabled = isBatchRunning && order.claimStatus === "STORED";
                   const isRowSelectable =
-                    order.claimStatus === "SEND_ERROR" ||
-                    order.claimStatus === "STORED" ||
-                    order.claimStatus === "ACCEPT_ERROR";
+                    !isRowDisabled &&
+                    (order.claimStatus === "SEND_ERROR" ||
+                      order.claimStatus === "STORED" ||
+                      order.claimStatus === "ACCEPT_ERROR");
                   const netTotalPrice = order.originalAmountDue;
                   const amountDue = order.amountDue;
                   const invoiceNumbers =
@@ -145,7 +147,7 @@ export function ClaimHistoryTable({
                       <Table.DataCell>
                         <Checkbox
                           checked={isSelected}
-                          readOnly={!isRowSelectable || isBatchRunning}
+                          readOnly={!isRowSelectable}
                           onChange={(e) => {
                             if (isRowSelectable) {
                               onSelectClaim(orderId, e.target.checked);
@@ -153,7 +155,7 @@ export function ClaimHistoryTable({
                           }}
                           hideLabel
                           onClick={(e) => e.stopPropagation()}
-                          disabled={isBatchRunning && order.claimStatus === "STORED"}
+                          disabled={isRowDisabled}
                         >
                           Velg {order.orderNumber}
                         </Checkbox>

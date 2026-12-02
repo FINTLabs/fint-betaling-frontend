@@ -176,7 +176,7 @@ describe("ClaimHistoryTable", () => {
     expect(onSelectClaim).toHaveBeenCalledWith("201", true);
   });
 
-  it("disables only STORED checkboxes when a batch is running", () => {
+  it("blocks selection only for STORED orders when a batch is running", () => {
     const props = {
       claims: [
         makeClaim({ orderNumber: 201, claimStatus: "STORED" }),
@@ -189,13 +189,20 @@ describe("ClaimHistoryTable", () => {
       allSelected: false,
       someSelected: false,
     };
-    const { rerender } = render(<ClaimHistoryTable {...props} isBatchRunning/>);
+    const { rerender } = render(<ClaimHistoryTable {...props} isBatchRunning />);
     const getCheckbox = (id: number) =>
       screen.getByRole<HTMLInputElement>("checkbox", { name: `Velg ${id}` });
 
     expect(getCheckbox(201).disabled).toBe(true);
     expect(getCheckbox(202).disabled).toBe(false);
     expect(getCheckbox(203).disabled).toBe(false);
+    expect(getCheckbox(202).readOnly).toBe(false);
+    expect(getCheckbox(203).readOnly).toBe(false);
+
+    fireEvent.click(screen.getByText("201"));
+    expect(props.onSelectClaim).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("202"));
+    expect(props.onSelectClaim).toHaveBeenCalledExactlyOnceWith("202", true);
 
     rerender(<ClaimHistoryTable {...props} />);
 
