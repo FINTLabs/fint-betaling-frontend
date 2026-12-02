@@ -1,0 +1,38 @@
+[
+  {
+    "name": "1A",
+    "description": "Basis group 1A",
+    "customers": [
+      { "id": "student-1", "name": "Student One" },
+      { "id": "student-2", "name": "Student Two" },
+      { "id": "student-3", "name": "Student Three" },
+      { "id": "student-4", "name": "Student Four" },
+      { "id": "student-5", "name": "Student Five" },
+      { "id": "student-6", "name": "Student Six" },
+      { "id": "student-7", "name": "Student Seven" },
+      { "id": "student-8", "name": "Student Eight" },
+      { "id": "student-9", "name": "Student Nine" },
+      { "id": "student-10", "name": "Student Ten" },
+      { "id": "student-11", "name": "Student Eleven" },
+      { "id": "student-12", "name": "Student Twelve" },
+      { "id": "student-13", "name": "Student Thirteen" },
+      { "id": "student-14", "name": "Student Fourteen" },
+      { "id": "student-15", "name": "Student Fifteen" },
+      { "id": "student-16", "name": "Student Sixteen" },
+      { "id": "student-17", "name": "Student Seventeen" },
+      { "id": "student-18", "name": "Student Eighteen" },
+      { "id": "student-19", "name": "Student Nineteen" },
+      { "id": "student-20", "name": "Student Twenty" },
+      { "id": "student-21", "name": "Student Twenty-One" },
+      { "id": "student-22", "name": "Student Twenty-Two" },
+      { "id": "student-23", "name": "Student Twenty-Three" },
+      { "id": "student-24", "name": "Student Twenty-Four" },
+      { "id": "student-25", "name": "Student Twenty-Five" },
+      { "id": "student-26", "name": "Student Twenty-Six" },
+      { "id": "student-27", "name": "Student Twenty-Seven" },
+      { "id": "student-28", "name": "Student Twenty-Eight" },
+      { "id": "student-29", "name": "Student Twenty-Nine" },
+      { "id": "student-30", "name": "Student Thirty" }
+    ]
+  }
+]

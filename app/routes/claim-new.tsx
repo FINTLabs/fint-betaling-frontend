@@ -1,20 +1,26 @@
-import {Box, Stepper, VStack} from "@navikt/ds-react";
-import React, {useEffect, useRef, useState} from "react";
-import {type ActionFunction, type LoaderFunctionArgs, redirect, useFetcher, useLoaderData,} from "react-router";
-import {SelectRecipientStep} from "~/components/stepper/recipients/SelectRecipientStep";
-import {SelectProductStep} from "~/components/stepper/products/SelectProductStep";
-import {SaveStep} from "~/components/stepper/SaveStep";
-import type {IClassGroup, ICustomer, ISchool} from "~/types/group";
-import type {IProductData, ISelectedProduct} from "~/types/product";
-import {selectOrgCookie} from "~/utils/cookie";
+import { Box, Stepper, VStack } from "@navikt/ds-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  type ActionFunction,
+  type LoaderFunctionArgs,
+  redirect,
+  useFetcher,
+  useLoaderData,
+} from "react-router";
+import { SelectRecipientStep } from "~/components/stepper/recipients/SelectRecipientStep";
+import { SelectProductStep } from "~/components/stepper/products/SelectProductStep";
+import { SaveStep } from "~/components/stepper/SaveStep";
+import type { IClassGroup, ICustomer, ISchool } from "~/types/group";
+import type { IProductData, ISelectedProduct } from "~/types/product";
+import { selectOrgCookie } from "~/utils/cookie";
 import SchoolGroupApi from "~/api/SchoolGroupApi";
 import PrincipalApi from "~/api/PrincipalApi";
 import ClaimApi from "~/api/ClaimApi";
 import MeApi from "~/api/MeApi";
-import type {IUser} from "~/types/user";
-import type {INewClaim} from "~/types/newClaim";
-import {NovariToaster, useAlerts} from "novari-frontend-components";
-import type {IClaim} from "~/types/claim";
+import type { IUser } from "~/types/user";
+import type { INewClaim } from "~/types/newClaim";
+import { NovariToaster, useAlerts } from "novari-frontend-components";
+import type { IClaim } from "~/types/claim";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const cookieHeader = request.headers.get("Cookie");
@@ -66,7 +72,7 @@ export const action: ActionFunction = async ({ request }) => {
   switch (actionType) {
     case "SAVE_INVOICES":
       response = ClaimApi.createClaim(request, selectedOrg, claimBody);
-      if((await response).success){
+      if ((await response).success) {
         return redirect(`/send`);
       }
       break;
@@ -86,7 +92,6 @@ export const action: ActionFunction = async ({ request }) => {
   }
 
   return response;
-
 };
 
 export default function ClaimNew() {
@@ -115,6 +120,8 @@ export default function ClaimNew() {
   const fetcher = useFetcher();
   const actionData = fetcher.data;
   const { alertState } = useAlerts<IClaim>([], actionData, fetcher.state);
+  const saveInFlight = useRef(false);
+  const isSaving = fetcher.state !== "idle";
 
   // Track the organization and clear state when it changes
   const previousOrgRef = useRef<string>(currentSchoolOrgId);
@@ -128,7 +135,10 @@ export default function ClaimNew() {
     }
   }, [currentSchoolOrgId]);
 
- function onSaveInvoices(formData: FormData) {
+  async function onSaveInvoices(formData: FormData) {
+    if (saveInFlight.current || isSaving) {
+      return;
+    }
 
     const orderItems = selectedProducts.map((product) => {
       return {
@@ -150,7 +160,6 @@ export default function ClaimNew() {
       };
     });
 
-
     const newClaim: INewClaim = {
       orderItems: orderItems,
       customers: customers,
@@ -167,27 +176,28 @@ export default function ClaimNew() {
         idleTime: 0,
         admin: user.admin,
       },
-    }
+    };
 
     formData.append("selectedOrg", currentSchoolOrgId);
     formData.append("newClaim", JSON.stringify(newClaim));
 
-    fetcher.submit(formData, {
-      method: "post",
-    });
+    saveInFlight.current = true;
+    try {
+      await fetcher.submit(formData, { method: "post" });
+    } finally {
+      saveInFlight.current = false;
+    }
   }
 
   return (
     <VStack gap="space-6">
-
       <NovariToaster
-          items={alertState}
-          position={"top-right"}
-          // onCloseItem={handleCloseItem}
+        items={alertState}
+        position={"top-right"}
+        // onCloseItem={handleCloseItem}
       />
 
       <Box padding={"space-16"}>
-
         <Stepper
           activeStep={activeStep}
           onStepChange={setActiveStep}
@@ -206,7 +216,11 @@ export default function ClaimNew() {
           >
             Velg produkt
           </Stepper.Step>
-          <Stepper.Step onClick={() => setActiveStep(3)} interactive={selectedProducts.length > 0 && selectedRecipients.length > 0}
+          <Stepper.Step
+            onClick={() => setActiveStep(3)}
+            interactive={
+              selectedProducts.length > 0 && selectedRecipients.length > 0
+            }
           >
             Lagre
           </Stepper.Step>
@@ -241,9 +255,9 @@ export default function ClaimNew() {
           selectedProducts={selectedProducts}
           onPrevious={() => setActiveStep(2)}
           onSendToFactoring={onSaveInvoices}
+          isSaving={isSaving}
         />
       )}
     </VStack>
   );
 }
-

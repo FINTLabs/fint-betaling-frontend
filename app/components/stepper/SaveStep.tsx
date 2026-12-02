@@ -12,6 +12,7 @@ interface SaveStepProps {
   onPrevious?: () => void;
   onSave?: () => void;
   onSendToFactoring: (formData: FormData) => void;
+  isSaving?: boolean;
 }
 
 export function SaveStep({
@@ -19,6 +20,7 @@ export function SaveStep({
   selectedProducts,
   onPrevious,
   onSendToFactoring,
+    isSaving,
 }: SaveStepProps) {
   const [showFullList, setShowFullList] = useState(false);
   // Calculate total amount - use customPrice if set, otherwise itemPrice
@@ -150,6 +152,7 @@ export function SaveStep({
               onPrevious={onPrevious}
               nextButtonText={"Lagre betaling"}
               previousButtonText="Tilbake til produktvalg"
+              disabled={isSaving}
             />
           </Box>
         </FormSummary.Footer>

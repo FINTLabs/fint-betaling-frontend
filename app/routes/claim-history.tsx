@@ -110,7 +110,7 @@ export default function ClaimHistory() {
 
   const [selectedOrderIds, setSelectedOrderIds] = useState<string[]>([]);
   const [page, setPage] = useState(1);
-  const [rowsPerPage, setRowsPerPage] = useState(50);
+  const [rowsPerPage, setRowsPerPage] = useState(100);
   const [orderIdSearch, setOrderIdSearch] = useState("");
 
   const filteredClaimHistory = useMemo(() => {

@@ -72,40 +72,6 @@ class ClaimApi {
     });
   }
 
-  static async getCountByStatus(
-    request: Request,
-    selectedOrg: string,
-    status: string,
-    period?: string,
-    schoolSelection?: string,
-  ): Promise<ApiResponse<number>> {
-    const functionName = "getCountByStatus";
-
-    // Build query parameters
-    const params = new URLSearchParams();
-    if (period) {
-      params.append("periodSelection", period);
-    }
-    if (schoolSelection) {
-      params.append("schoolSelection", schoolSelection);
-    }
-
-    const queryString = params.toString();
-    const endpoint = `/api/claim/count/by-status/${status}${queryString ? `?${queryString}` : ""}`;
-
-    return await apiManager.call<number>({
-      method: "GET",
-      endpoint,
-      functionName,
-      customErrorMessage: "Kunne ikke hente antall ordrer.",
-      customSuccessMessage: "Antall ordrer hentet.",
-      additionalHeaders: {
-        ...getRequestCookieHeaders(request),
-        "x-school-org-id": selectedOrg,
-      },
-    });
-  }
-
   static async createClaim(
     request: Request,
     orgId: string,

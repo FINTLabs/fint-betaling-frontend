@@ -10,7 +10,7 @@ export default defineConfig({
         browserName: "chromium",
     },
     webServer: {
-        command: "npm run dev -- --strictPort",
+        command: `npm run dev -- --port ${new URL(baseURL).port}`,
         url: baseURL,
         env: {
             VITE_MOCK_CYPRESS: "true",
