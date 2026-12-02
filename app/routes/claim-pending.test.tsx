@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   sendClaimsToSystem: vi.fn(),
   useLoaderData: vi.fn(),
   submit: vi.fn(),
+  sendOrders: vi.fn(),
 }));
 
 vi.mock("~/utils/cookie", () => ({
@@ -92,6 +93,26 @@ vi.mock("react-router", async () => {
 
 vi.mock("~/components/PageHeader", () => ({
   PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
+}));
+
+vi.mock("~/components/SendClaimsButton", () => ({
+  SendClaimsButton: ({
+    orderNumbers,
+    onAccepted,
+  }: {
+    orderNumbers: string[];
+    onAccepted: () => void;
+  }) => (
+    <button
+      disabled={orderNumbers.length === 0}
+      onClick={() => {
+        mocks.sendOrders(orderNumbers);
+        onAccepted();
+      }}
+    >
+      Send ordre til fakturering
+    </button>
+  ),
 }));
 
 vi.mock("~/components/claim-history/ClaimHistoryTable", () => ({
@@ -231,17 +252,17 @@ describe("ClaimPending component", () => {
     expect(screen.getByText("claims:1")).toBeTruthy();
   });
 
-  it("submits selected claims to factoring and clears selection", () => {
+  it("passes the selected orders to the send button and clears selection on acceptance", () => {
     render(<ClaimPending />);
 
     fireEvent.click(screen.getByText("select-101"));
-    fireEvent.click(screen.getByText("SEND ORDRE TIL FAKTURERING"));
+    const sendButton = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Send ordre til fakturering",
+    });
+    fireEvent.click(sendButton);
 
-    expect(mocks.submit).toHaveBeenCalledTimes(1);
-    const [submittedFormData, submitOptions] = mocks.submit.mock.calls[0];
-    expect(submittedFormData.get("actionType")).toBe("SEND_TO_FACTORING");
-    expect(submittedFormData.get("selectedClaims")).toBe('["101"]');
-    expect(submitOptions).toEqual({ method: "post" });
+    expect(mocks.sendOrders).toHaveBeenCalledExactlyOnceWith(["101"]);
+    expect(sendButton.disabled).toBe(true);
   });
 
   it("shows delete confirm and submits DELETE_CLAIMS on confirm", () => {

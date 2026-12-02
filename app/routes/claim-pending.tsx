@@ -1,22 +1,14 @@
-import { Box, Button, HStack, TextField, VStack } from "@navikt/ds-react";
-import React, { useMemo, useState } from "react";
-import type { IClaim } from "~/types/claim";
-import { PageHeader } from "~/components/PageHeader";
-import {
-  type ActionFunction,
-  type LoaderFunctionArgs,
-  useFetcher,
-  useLoaderData,
-} from "react-router";
-import { selectOrgCookie } from "~/utils/cookie";
+import {Box, HStack, TextField, VStack} from "@navikt/ds-react";
+import React, {useMemo, useState} from "react";
+import type {IClaim} from "~/types/claim";
+import {PageHeader} from "~/components/PageHeader";
+import {type ActionFunction, type LoaderFunctionArgs, useFetcher, useLoaderData,} from "react-router";
+import {selectOrgCookie} from "~/utils/cookie";
 import MeApi from "~/api/MeApi";
 import ClaimApi from "~/api/ClaimApi";
-import { ClaimHistoryTable } from "~/components/claim-history/ClaimHistoryTable";
-import {
-  NovariConfirmAction,
- NovariToaster,
-  useAlerts,
-} from "novari-frontend-components";
+import {ClaimHistoryTable} from "~/components/claim-history/ClaimHistoryTable";
+import {NovariConfirmAction, NovariToaster, useAlerts,} from "novari-frontend-components";
+import {SendClaimsButton} from "~/components/SendClaimsButton";
 
 export const loader = async ({ request }: LoaderFunctionArgs) => {
   const cookieHeader = request.headers.get("Cookie");
@@ -154,16 +146,6 @@ export default function ClaimPending() {
     }
   };
 
-  const handleSendToFactoring = () => {
-    const formData = new FormData();
-    formData.append("actionType", "SEND_TO_FACTORING");
-    formData.append("selectedClaims", JSON.stringify(selectedClaimIds));
-    fetcher.submit(formData, {
-      method: "post",
-    });
-    setSelectedClaimIds([]);
-  };
-
   const handleDeleteSelected = async () => {
     const formData = new FormData();
     formData.append("actionType", "DELETE_CLAIMS");
@@ -194,14 +176,18 @@ export default function ClaimPending() {
             placeholder="Søk etter ordrenummer"
           />
         </Box>
-        <Button
-          variant="secondary"
-          size="small"
-          onClick={handleSendToFactoring}
-          disabled={selectedClaimIds.length === 0}
-        >
-          SEND ORDRE TIL FAKTURERING
-        </Button>
+        <SendClaimsButton
+            orderNumbers={selectedClaimIds}
+            onAccepted={() => setSelectedClaimIds([])}
+        />
+        {/*<Button*/}
+        {/*  variant="secondary"*/}
+        {/*  size="small"*/}
+        {/*  onClick={handleSendToFactoring}*/}
+        {/*  disabled={selectedClaimIds.length === 0}*/}
+        {/*>*/}
+        {/*  SEND ORDRE TIL FAKTURERING*/}
+        {/*</Button>*/}
       </HStack>
 
       <ClaimHistoryTable

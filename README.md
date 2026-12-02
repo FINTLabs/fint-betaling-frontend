@@ -26,7 +26,7 @@ For a port forward to the FINTLabs beta backend on local port 8080, use:
 VITE_API_URL=http://localhost:8080/fintlabs/beta npm run dev
 ```
 
-Open [http://localhost:3001](http://localhost:3001). You can also set
+Open [http://localhost:3000](http://localhost:3000). You can also set
 `VITE_API_URL` in `.env` and run `npm run dev`. Restart an existing dev server
 after changing the setting. A `401`
 from the beta backend means it received the request and requires an authorized
@@ -57,9 +57,11 @@ docker run -p 8000:8000 fint-betaling-frontend
 | `npm run build` | Production build |
 | `npm run start` | Run production server |
 | `npm run test` | Unit tests |
-| `npm run cypress` | End-to-end tests |
+| `npx playwright test` | End-to-end tests |
 | `npm run lint` | Lint code |
 | `npm run typecheck` | TypeScript check |
+
+Playwright starts its mocked dev server on port **3001**.
 
 ## Main pages
 

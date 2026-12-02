@@ -11,6 +11,7 @@ const base = normalizedBasePath ? `/${normalizedBasePath}/` : "/";
 
 export default defineConfig({
   base,
+  cacheDir: process.env.VITE_MOCK_CYPRESS === "true" ? "node_modules/.vite-playwright" : undefined,
   resolve: {
     tsconfigPaths: true,
   },
@@ -51,11 +52,7 @@ export default defineConfig({
         changeOrigin: true,
       },
     },
-    port: 3001,
-    hmr: {
-      protocol: "ws",
-      host: "localhost",
-      port: 3001,
-    },
+    port: 3000,
+    strictPort: true,
   },
 });

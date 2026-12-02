@@ -37,7 +37,6 @@ describe("ClaimApi", () => {
       additionalHeaders: {
         Cookie: "session=test-session",
         "x-school-org-id": "school.org",
-        Cookie: "session=test-session",
       },
     });
   });
@@ -70,24 +69,6 @@ describe("ClaimApi", () => {
       additionalHeaders: {
         Cookie: "session=test-session",
         "x-org-id": "fintlabs.no",
-      },
-    });
-  });
-
-  it("builds getCountByStatus request with optional filters", async () => {
-    mocks.callMock.mockResolvedValueOnce({ ok: true });
-
-    await ClaimApi.getCountByStatus(request, "school.org", "PENDING", "THIS_YEAR", "school-a");
-
-    expect(mocks.callMock).toHaveBeenCalledWith({
-      method: "GET",
-      endpoint: "/api/claim/count/by-status/PENDING?periodSelection=THIS_YEAR&schoolSelection=school-a",
-      functionName: "getCountByStatus",
-      customErrorMessage: "Kunne ikke hente antall ordrer.",
-      customSuccessMessage: "Antall ordrer hentet.",
-      additionalHeaders: {
-        Cookie: "session=test-session",
-        "x-school-org-id": "school.org",
       },
     });
   });

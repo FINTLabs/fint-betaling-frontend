@@ -76,7 +76,6 @@ export function ClaimHistoryTable({
             <Table.HeaderCell>Faktura</Table.HeaderCell>
             <Table.HeaderCell align="right">Netto totalpris</Table.HeaderCell>
             <Table.HeaderCell align="right">Å betale</Table.HeaderCell>
-            {/*<Table.HeaderCell>Opprettet</Table.HeaderCell>*/}
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -103,7 +102,6 @@ export function ClaimHistoryTable({
                     }}
                   >
                     <Box
-                      // background={"bg-neutral-soft"}
                       style={{
                         fontSize: "0.875rem",
                         color: "var(--a-text-default)",
@@ -140,11 +138,6 @@ export function ClaimHistoryTable({
                           ? () => onSelectClaim(orderId, !isSelected)
                           : undefined
                       }
-                      // style={{
-                      //   ...(!isRowSelectable
-                      //     ? { opacity: 0.6, cursor: "not-allowed" }
-                      //     : {}),
-                      // }}
                     >
                       <Table.DataCell>
                         <Checkbox
@@ -186,9 +179,6 @@ export function ClaimHistoryTable({
                       <Table.DataCell align="right">
                         {amountDue !== null ? formatCurrency(amountDue) : "-"}
                       </Table.DataCell>
-                      {/*<Table.DataCell>*/}
-                      {/*  {formatDate(order.createdDate)}*/}
-                      {/*</Table.DataCell>*/}
                     </Table.Row>
                   );
                 })}

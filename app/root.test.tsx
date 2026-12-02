@@ -67,11 +67,11 @@ vi.mock("~/components/CustomError", () => ({
   ),
 }));
 
-vi.mock("../cypress/mocks/browser", () => ({
+vi.mock("../test/mocks/browser", () => ({
   worker: { start: vi.fn() },
 }));
 
-vi.mock("../cypress/mocks/server", () => ({
+vi.mock("../test/mocks/server", () => ({
   server: { listen: vi.fn() },
 }));
 

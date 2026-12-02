@@ -15,7 +15,7 @@ vi.mock("~/api/MeApi", () => ({
   default: { fetchMe: mocks.fetchMe },
 }));
 
-vi.mock("~/api/ClaimApi", () => ({
+vi.mock("~/api/StatsApi", () => ({
   default: {
     getCountByStatus: mocks.getCountByStatus,
   },
@@ -23,10 +23,10 @@ vi.mock("~/api/ClaimApi", () => ({
 
 describe("dashboard stats loader", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
   });
 
-  it("aggregates successful counts", async () => {
+  it("returns the paid, pending and grouped error counts for the selected organisation", async () => {
     mocks.parseCookie.mockResolvedValue("school.org");
     mocks.fetchMe.mockResolvedValue({
       organisationUnits: [
@@ -35,22 +35,43 @@ describe("dashboard stats loader", () => {
       ],
     });
     mocks.getCountByStatus
+      .mockResolvedValueOnce({ success: true, data: 12 })
       .mockResolvedValueOnce({ success: true, data: 3 })
-      .mockResolvedValueOnce({ success: true, data: 1 })
-      .mockResolvedValueOnce({ success: true, data: 2 })
-      .mockResolvedValueOnce({ success: false, data: 99 })
-      .mockResolvedValueOnce({ success: true, data: 4 });
+      .mockResolvedValueOnce({ success: true, data: 7 });
+    const request = new Request("http://localhost/home");
+    const result = await loader({
+      request,
+      params: {},
+      context: {},
+    } as never);
+
+    expect(result.stats).toEqual({
+      sent: 12,
+      pendingOrders: 3,
+      errorOrders: 7,
+    });
+    expect(mocks.getCountByStatus.mock.calls).toEqual([
+      [request, "school.org", ["PAID"]],
+      [request, "school.org", ["STORED"]],
+      [request, "school.org", ["SEND_ERROR", "ACCEPT_ERROR", "UPDATE_ERROR", "ERROR"]],
+    ]);
+  });
+
+  it("returns unavailable stats when a count request fails", async () => {
+    mocks.parseCookie.mockResolvedValue("school.org");
+    mocks.fetchMe.mockResolvedValue({ organisationUnits: [{ organisationNumber: "school.org" }] });
+    mocks.getCountByStatus
+      .mockResolvedValueOnce({ success: true, data: 12 })
+      .mockResolvedValueOnce({ success: true, data: 0 })
+      .mockResolvedValueOnce({ success: false });
+
     const result = await loader({
       request: new Request("http://localhost/home"),
       params: {},
       context: {},
     } as never);
 
-    expect(result.stats).toEqual({
-      pendingOrders: 3,
-      errorOrders: 7,
-    });
-    expect(mocks.getCountByStatus).toHaveBeenCalledWith(expect.any(Request), "school.org", "STORED");
+    expect(result).toEqual({ stats: null });
   });
 
   it("throws 400 when no organisation can be resolved", async () => {
