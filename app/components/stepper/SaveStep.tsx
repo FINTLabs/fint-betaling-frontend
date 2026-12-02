@@ -20,7 +20,7 @@ export function SaveStep({
   selectedProducts,
   onPrevious,
   onSendToFactoring,
-    isSaving,
+  isSaving,
 }: SaveStepProps) {
   const [showFullList, setShowFullList] = useState(false);
   // Calculate total amount - use customPrice if set, otherwise itemPrice
