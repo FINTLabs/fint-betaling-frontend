@@ -55,7 +55,7 @@ export const claimHandlers = [
 
     const batchId = crypto.randomUUID();
     sendBatches.set(batchId, { total: orders.length, checked: false });
-    return HttpResponse.json({ batchId }, { status: 202 });
+    return new HttpResponse(null, { status: 201, headers: { batchid: batchId } });
   }),
 
   http.get(`${API_URL}/api/claim/send/:batchId/status`, ({ params }) => {
@@ -68,10 +68,12 @@ export const claimHandlers = [
     batch.checked = true;
     const failed = checked && total > 1 ? 1 : 0;
 
+    const completed = checked ? total - failed : Math.floor(total / 2);
     return HttpResponse.json({
-      status: checked ? (failed ? "COMPLETED_WITH_ERRORS" : "COMPLETED") : "RUNNING",
+      status: checked ? "COMPLETED" : "RUNNING",
       total,
-      sent: checked ? total - failed : Math.floor(total / 2),
+      "in progress": total - completed - failed,
+      completed,
       failed,
     });
   }),
