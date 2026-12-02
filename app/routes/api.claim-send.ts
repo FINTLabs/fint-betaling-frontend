@@ -41,6 +41,8 @@ export async function loader({ request, params }: LoaderFunctionArgs) {
         return new Response(null, { status: 404 });
     }
 
+    console.log("CHECKING STATUS WITH BATCH ID: ", params.batchId);
+
     const schoolOrgId = await getDashboardOrganizationNumber(request);
     const response = await fetch(
         backendUrl(`/${encodeURIComponent(params.batchId)}/status`),
