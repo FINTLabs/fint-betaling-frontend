@@ -197,7 +197,6 @@ export default function ClaimPending() {
         </BodyShort>
       )}
 
-      {/*<div inert={locked}>*/}
       <VStack gap="space-20">
         <HStack gap="space-4" wrap align="end">
           <Box style={{ flex: 1, minWidth: "250px" }}>
@@ -246,9 +245,6 @@ export default function ClaimPending() {
           )}
         </Box>
       </VStack>
-      {/*</div>*/}
-    </VStack>
-      </div>
     </VStack>
   );
 }

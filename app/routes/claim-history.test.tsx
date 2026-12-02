@@ -10,6 +10,7 @@ const mocks = vi.hoisted(() => ({
   getClaims: vi.fn(),
   sendClaimsToSystem: vi.fn(),
   useRouteLoaderData: vi.fn(),
+  useClaimBatch: vi.fn(),
   useNavigation: vi.fn(),
   ordersFetcher: vi.fn(),
   loadOrders: vi.fn(),
@@ -79,6 +80,7 @@ vi.mock("~/components/PageHeader", () => ({
 
 vi.mock("~/components/ClaimBatchStatus", () => ({
   ClaimBatchStatus: () => null,
+  useClaimBatch: mocks.useClaimBatch,
 }));
 
 vi.mock("~/components/claim-history/ClaimHistoryFilters", () => ({
@@ -117,17 +119,21 @@ vi.mock("~/components/claim-history/ClaimHistoryActions", () => ({
 vi.mock("~/components/claim-history/ClaimHistoryTable", () => ({
   ClaimHistoryTable: ({
     claims,
+    disabled,
     emptyMessage,
     onSelectClaim,
   }: {
     claims: Array<{ orderNumber: number }>;
+    disabled?: boolean;
     emptyMessage: string;
     onSelectClaim: (id: string, checked: boolean) => void;
   }) => (
     <div>
       <div>tableClaims:{claims.length}</div>
       <div>{emptyMessage}</div>
-      <button onClick={() => onSelectClaim("123", true)}>select-123</button>
+      <button disabled={disabled} onClick={() => onSelectClaim("123", true)}>
+        select-123
+      </button>
     </div>
   ),
 }));
@@ -416,6 +422,7 @@ describe("claim-history action", () => {
 describe("ClaimHistory component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.useClaimBatch.mockReturnValue({ progress: null });
     mocks.useRouteLoaderData.mockReturnValue({
       user: MIN_USER("school-1"),
       selectedOrganization: { organisationNumber: "school-1" },
@@ -491,6 +498,24 @@ describe("ClaimHistory component", () => {
       target: { value: "999" },
     });
     expect(screen.getByText("Ingen ordrer matcher ordrenummeret")).toBeTruthy();
+  });
+
+  it.each([
+    ["QUEUED", false],
+    ["RUNNING", true],
+    ["COMPLETED", false],
+  ])("sets the table selection lock for a %s batch", (status, disabled) => {
+    mocks.useClaimBatch.mockReturnValue({ progress: { status } });
+    mocks.ordersFetcher.mockReturnValue({
+      state: "idle",
+      load: mocks.loadOrders,
+      data: makeOrdersData([makeClaim(123, "STORED")]),
+    });
+
+    render(<ClaimHistory />);
+
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "select-123" }).disabled)
+      .toBe(disabled);
   });
 
   it("submits SEND_TO_FACTORING with selected ids and resets selection", () => {
