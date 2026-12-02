@@ -7,12 +7,14 @@ interface OrderHistoryActionsProps {
   selectedCount: number;
   onResend: () => void;
   claims: IClaim[];
+    isBatchRunning?:boolean;
 }
 
 export function ClaimHistoryActions({
   selectedCount,
   onResend,
     claims,
+    isBatchRunning = false,
 }: OrderHistoryActionsProps) {
   const hasSelection = selectedCount > 0;
 
@@ -22,7 +24,7 @@ export function ClaimHistoryActions({
         variant="secondary"
         size="small"
         onClick={onResend}
-        disabled={!hasSelection}
+        disabled={!hasSelection || isBatchRunning}
         icon={<TasklistSendIcon />}
       >
         RESEND
@@ -32,7 +34,7 @@ export function ClaimHistoryActions({
         size="small"
         onClick={() => exportClaimsToCsv(claims)}
         icon={<DownloadIcon />}
-      >
+        disabled={!hasSelection || isBatchRunning}      >
         EKSPORTER
       </Button>
     </HStack>

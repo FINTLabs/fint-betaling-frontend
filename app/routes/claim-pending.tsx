@@ -225,7 +225,7 @@ export default function ClaimPending() {
           onSelectClaim={handleSelectClaim}
           allSelected={allSelected}
           someSelected={someSelected}
-          disabled={disableStoredSelection}
+          isBatchRunning={disableStoredSelection}
           emptyMessage={
             filteredClaims.length === 0
               ? "Ingen Ordrer funnet"
