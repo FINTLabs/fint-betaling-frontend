@@ -153,6 +153,9 @@ export function ClaimBatchStatus({ showInitialCheck = false }: {
     showInitialCheck?: boolean;
 }) {
     const { checking, sending, progress, statusError } = useClaimBatch();
+    if (progress?.status === "COMPLETED") {
+        return null;
+    }
 
     if (!sending && !progress && !statusError && !(showInitialCheck && checking)) {
         return null;
@@ -170,7 +173,7 @@ export function ClaimBatchStatus({ showInitialCheck = false }: {
         >
 
         <VStack gap="space-8">
-            <Heading level="1" size="small">Status for fakturering</Heading>
+            <Heading level="1" size="small">Status for sending</Heading>
 
             {(sending || progress) && (
                 <ProgressBar
