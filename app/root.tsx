@@ -27,6 +27,7 @@ import {CustomErrorLayout} from "~/components/CustomErrorLayout";
 import CustomError from "~/components/CustomError";
 // import {useTrackAnalyticsPageViews} from "~/hooks/useTrackAnalyticsPageViews";
 import {cspReportOnly} from "~/utils/csp";
+import {ClaimBatchProvider} from "~/components/ClaimBatchStatus";
 
 //TODO: Clean up console.log lines
 export const links: Route.LinksFunction = () => [
@@ -166,7 +167,9 @@ export default function App() {
 
         <Box padding="space-6" paddingBlock="space-2" as="main">
           <Page.Block gutters width="2xl">
-            <Outlet context={selectedOrganization} />
+            <ClaimBatchProvider>
+              <Outlet context={selectedOrganization} />
+            </ClaimBatchProvider>
           </Page.Block>
         </Box>
       </Page>

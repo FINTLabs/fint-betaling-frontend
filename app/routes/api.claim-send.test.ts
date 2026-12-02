@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RouterContextProvider } from "react-router";
+import { claimBatchCookie } from "~/utils/claimBatchCookie.server";
 import { action, loader } from "./api.claim-send";
 
 vi.mock("~/utils/dashboardOrganization.server", () => ({
@@ -62,6 +63,12 @@ describe("claim send action", () => {
     );
     expect(response.status).toBe(202);
     await expect(response.json()).resolves.toEqual({ batchId: "batch-123" });
+    const setCookie = response.headers.get("Set-Cookie");
+    expect(setCookie).toContain("HttpOnly");
+    await expect(claimBatchCookie.parse(setCookie)).resolves.toEqual({
+      id: "batch-123",
+      organisationNumber: "school.org",
+    });
   });
 
   it.each(["not JSON", "{}", "[]", "[123]", '["  "]'])(
@@ -127,5 +134,31 @@ describe("batch status loader", () => {
 
     expect(response.status).toBe(404);
     await expect(response.json()).resolves.toEqual(error);
+  });
+
+  it("uses the batch cookie to check status and expires it on a backend 404", async () => {
+    const batchCookie = await claimBatchCookie.serialize({
+      id: "expired-batch",
+      organisationNumber: "batch-school.org",
+    });
+    const request = new Request(proxyUrl, {
+      headers: { Cookie: `${cookie}; ${batchCookie.split(";")[0]}` },
+    });
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 404 }));
+
+    const response = await loader(routeArgs(request));
+
+    expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
+      "https://backend.example/novari/api/claim/send/expired-batch/status",
+      {
+        headers: {
+          Cookie: request.headers.get("Cookie"),
+          "x-school-org-id": "batch-school.org",
+        },
+        signal: request.signal,
+      },
+    );
+    expect(response.status).toBe(404);
+    expect(response.headers.get("Set-Cookie")).toContain("Max-Age=0");
   });
 });

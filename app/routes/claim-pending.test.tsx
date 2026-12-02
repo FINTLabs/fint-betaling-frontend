@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ClaimPending, { action, loader } from "./claim-pending";
 
@@ -95,24 +95,13 @@ vi.mock("~/components/PageHeader", () => ({
   PageHeader: ({ title }: { title: string }) => <h1>{title}</h1>,
 }));
 
-vi.mock("~/components/SendClaimsButton", () => ({
-  SendClaimsButton: ({
-    orderNumbers,
-    onAccepted,
-  }: {
-    orderNumbers: string[];
-    onAccepted: () => void;
-  }) => (
-    <button
-      disabled={orderNumbers.length === 0}
-      onClick={() => {
-        mocks.sendOrders(orderNumbers);
-        onAccepted();
-      }}
-    >
-      Send ordre til fakturering
-    </button>
-  ),
+vi.mock("~/components/ClaimBatchStatus", () => ({
+  ClaimBatchStatus: () => null,
+  useClaimBatch: () => ({
+    locked: false,
+    send: mocks.sendOrders,
+    sendError: false,
+  }),
 }));
 
 vi.mock("~/components/claim-history/ClaimHistoryTable", () => ({
@@ -252,7 +241,8 @@ describe("ClaimPending component", () => {
     expect(screen.getByText("claims:1")).toBeTruthy();
   });
 
-  it("passes the selected orders to the send button and clears selection on acceptance", () => {
+  it("sends the selected orders and clears selection on acceptance", async () => {
+    mocks.sendOrders.mockResolvedValueOnce(true);
     render(<ClaimPending />);
 
     fireEvent.click(screen.getByText("select-101"));
@@ -262,7 +252,7 @@ describe("ClaimPending component", () => {
     fireEvent.click(sendButton);
 
     expect(mocks.sendOrders).toHaveBeenCalledExactlyOnceWith(["101"]);
-    expect(sendButton.disabled).toBe(true);
+    await waitFor(() => expect(sendButton.disabled).toBe(true));
   });
 
   it("shows delete confirm and submits DELETE_CLAIMS on confirm", () => {
