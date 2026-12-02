@@ -20,7 +20,7 @@ import {SelectAndPaging} from "~/components/SelectAndPaging";
 
 import type { loader as rootLoader } from "~/root";
 import type { loader as ordersLoader } from "./api.claim-history";
-import {ClaimBatchStatus} from "~/components/ClaimBatchStatus";
+import {ClaimBatchStatus, useClaimBatch} from "~/components/ClaimBatchStatus";
 
 const emptyClaims: IClaim[] = [];
 
@@ -91,6 +91,8 @@ export default function ClaimHistory() {
   const historyPath = useHref(".");
   const fetcher = useFetcher();
   const { data, load, state } = useFetcher<typeof ordersLoader>();
+  const { progress } = useClaimBatch();
+  const disableStoredSelection = progress?.status === "RUNNING";
 
   useEffect(() => {
     if (organisationNumber) {
@@ -269,6 +271,7 @@ export default function ClaimHistory() {
             onSelectClaim={handleSelectOrder}
             allSelected={allSelected}
             someSelected={someSelected}
+            disabled={disableStoredSelection}
             emptyMessage={
               claimHistory.length === 0
                 ? "Ingen ordrer funnet"
