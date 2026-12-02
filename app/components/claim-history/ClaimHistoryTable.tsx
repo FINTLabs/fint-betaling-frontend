@@ -145,7 +145,7 @@ export function ClaimHistoryTable({
                       <Table.DataCell>
                         <Checkbox
                           checked={isSelected}
-                          readOnly={!isRowSelectable}
+                          readOnly={!isRowSelectable || isBatchRunning}
                           onChange={(e) => {
                             if (isRowSelectable) {
                               onSelectClaim(orderId, e.target.checked);
@@ -153,7 +153,6 @@ export function ClaimHistoryTable({
                           }}
                           hideLabel
                           onClick={(e) => e.stopPropagation()}
-                          disabled={isBatchRunning && order.claimStatus === "STORED"}
                         >
                           Velg {order.orderNumber}
                         </Checkbox>
