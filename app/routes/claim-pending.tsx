@@ -236,7 +236,11 @@ export default function ClaimPending() {
             Send ordre til fakturering
           </Button>
         </HStack>
-
+        <BodyShort size="small" role="status">
+          {selectedClaimIds.length > 0
+              ? `${selectedClaimIds.length} ${selectedClaimIds.length === 1 ? "ordre valgt" : "ordrer valgt"}`
+              : null}
+        </BodyShort>
         <ClaimHistoryTable
           claims={pageClaims}
           selectedClaimIds={selectedClaimIds}
