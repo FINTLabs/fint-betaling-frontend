@@ -248,5 +248,7 @@ export default function ClaimPending() {
       </VStack>
       {/*</div>*/}
     </VStack>
+      </div>
+    </VStack>
   );
 }
