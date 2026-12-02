@@ -153,6 +153,7 @@ export function ClaimHistoryTable({
                           }}
                           hideLabel
                           onClick={(e) => e.stopPropagation()}
+                          disabled={disabled && order.claimStatus === "STORED"}
                         >
                           Velg {order.orderNumber}
                         </Checkbox>
