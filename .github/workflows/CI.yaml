@@ -32,8 +32,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      # - name: Run tests
-      #   run: vitest run --pool=forks --maxWorkers=1
+      - name: Run tests
+        run: vitest run --pool=forks --maxWorkers=1
 
       - name: Build project
         run: npm run build
