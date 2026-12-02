@@ -2,7 +2,7 @@ import {
   BodyShort,
   Box,
   Button,
-  HStack,
+  HStack, Pagination,
   TextField,
   VStack,
 } from "@navikt/ds-react";
@@ -123,38 +123,54 @@ export default function ClaimPending() {
   const { alertState } = useAlerts<IClaim>([], actionData, fetcher.state);
   const { locked, send, sendError, progress } = useClaimBatch();
   const disableStoredSelection = progress?.status === "RUNNING";
+  const [page, setPage] = useState(1);
+  const rowsPerPage = 50;
 
   const { pendingClaims } = useLoaderData<{
     pendingClaims: IClaim[];
   }>();
 
   const filteredClaims = useMemo(() => {
-    let filtered = pendingClaims;
+    const query = searchQuery.trim();
 
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter((c) =>
-        c.orderNumber.toString().toLowerCase().includes(query),
-      );
-    }
-
-    return filtered;
+    return pendingClaims
+        .filter((claim) => String(claim.orderNumber).includes(query))
+        .sort((a, b) => b.createdDate.localeCompare(a.createdDate));
   }, [pendingClaims, searchQuery]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredClaims.length / rowsPerPage));
+  const currentPage = Math.min(page, totalPages);
+  const startIndex = (currentPage - 1) * rowsPerPage;
+  const pageClaims = filteredClaims.slice(startIndex, startIndex + rowsPerPage);
+
+  const filteredClaimIds = filteredClaims.map((claim) =>
+      String(claim.orderNumber),
+  );
+  const selectedIds = new Set(selectedClaimIds);
+  const selectedCount = filteredClaimIds.filter((id) => selectedIds.has(id)).length;
+
   const allSelected =
-    filteredClaims.length > 0 &&
-    selectedClaimIds.length === filteredClaims.length;
-  const someSelected =
-    selectedClaimIds.length > 0 &&
-    selectedClaimIds.length < filteredClaims.length;
+      filteredClaimIds.length > 0 && selectedCount === filteredClaimIds.length;
+  const someSelected = selectedCount > 0 && !allSelected;
 
   const handleSelectAll = (checked: boolean) => {
-    if (checked) {
-      setSelectedClaimIds(filteredClaims.map((c) => c.orderNumber.toString()));
-    } else {
-      setSelectedClaimIds([]);
-    }
+    setSelectedClaimIds(checked ? filteredClaimIds : []);
   };
+
+  // const allSelected =
+  //   filteredClaims.length > 0 &&
+  //   selectedClaimIds.length === filteredClaims.length;
+  // const someSelected =
+  //   selectedClaimIds.length > 0 &&
+  //   selectedClaimIds.length < filteredClaims.length;
+
+  // const handleSelectAll = (checked: boolean) => {
+  //   if (checked) {
+  //     setSelectedClaimIds(filteredClaims.map((c) => c.orderNumber.toString()));
+  //   } else {
+  //     setSelectedClaimIds([]);
+  //   }
+  // };
 
   const handleSelectClaim = (claimId: string, checked: boolean) => {
     if (checked) {
@@ -204,8 +220,11 @@ export default function ClaimPending() {
               label="Søk etter ordrenummer"
               size="small"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Søk etter ordrenummer"
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setPage(1);
+                setSelectedClaimIds([]);
+              }}              placeholder="Søk etter ordrenummer"
             />
           </Box>
           <Button
@@ -219,7 +238,7 @@ export default function ClaimPending() {
         </HStack>
 
         <ClaimHistoryTable
-          claims={filteredClaims}
+          claims={pageClaims}
           selectedClaimIds={selectedClaimIds}
           onSelectAll={handleSelectAll}
           onSelectClaim={handleSelectClaim}
@@ -227,11 +246,21 @@ export default function ClaimPending() {
           someSelected={someSelected}
           isBatchRunning={disableStoredSelection}
           emptyMessage={
-            filteredClaims.length === 0
+            pageClaims.length === 0
               ? "Ingen Ordrer funnet"
               : "Ingen Ordrer tilgjengelig"
           }
         />
+
+        {totalPages > 1 && (
+            <Pagination
+                page={currentPage}
+                count={totalPages}
+                onPageChange={setPage}
+                size="small"
+                srHeading={{ tag: "h2", text: "Sidenavigering for ordrer" }}
+            />
+        )}
 
         <Box style={{ display: "flex", justifyContent: "flex-end" }}>
           {selectedClaimIds.length > 0 && (
