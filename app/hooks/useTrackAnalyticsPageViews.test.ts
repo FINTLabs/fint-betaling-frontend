@@ -1,5 +1,5 @@
 import { renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTrackAnalyticsPageViews } from "./useTrackAnalyticsPageViews";
 
 const mocks = vi.hoisted(() => ({
@@ -26,16 +26,21 @@ vi.mock("~/api/AnalyticsApi", () => ({
 describe("useTrackAnalyticsPageViews", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv("BASE_URL", "/novari/");
     mockLocation = { pathname: "/home", search: "" };
   });
 
-  it("tracks page views on initial render", () => {
-    renderHook(() => useTrackAnalyticsPageViews("tenant-1"));
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("tracks the initial page view with the base URL as its tenant", () => {
+    renderHook(useTrackAnalyticsPageViews);
 
     expect(mocks.trackEvent).toHaveBeenCalledWith({
       type: "page_view",
       path: "/home",
-      tenant: "tenant-1",
+      tenant: "/novari/",
     });
     expect(mocks.trackSearch).not.toHaveBeenCalled();
   });
@@ -43,34 +48,31 @@ describe("useTrackAnalyticsPageViews", () => {
   it("tracks search metadata when query params exist", () => {
     mockLocation = { pathname: "/history", search: "?status=STORED&period=WEEK" };
 
-    renderHook(() => useTrackAnalyticsPageViews("tenant-2"));
+    renderHook(useTrackAnalyticsPageViews);
 
     expect(mocks.trackEvent).toHaveBeenCalledWith({
       type: "page_view",
       path: "/history",
-      tenant: "tenant-2",
+      tenant: "/novari/",
     });
     expect(mocks.trackSearch).toHaveBeenCalledWith(
       "/history",
       { status: "STORED", period: "WEEK" },
-      "tenant-2",
+      "/novari/",
     );
   });
 
   it("does not re-send analytics for the same path and query", () => {
-    const { rerender } = renderHook(
-      ({ tenant }) => useTrackAnalyticsPageViews(tenant),
-      { initialProps: { tenant: "tenant-1" } },
-    );
+    const { rerender } = renderHook(useTrackAnalyticsPageViews);
 
-    rerender({ tenant: "tenant-1" });
+    rerender();
 
     expect(mocks.trackEvent).toHaveBeenCalledTimes(1);
     expect(mocks.trackSearch).toHaveBeenCalledTimes(0);
   });
 
   it("sends new events when route changes", () => {
-    const { rerender } = renderHook(() => useTrackAnalyticsPageViews());
+    const { rerender } = renderHook(useTrackAnalyticsPageViews);
 
     mockLocation = { pathname: "/pending", search: "?q=123" };
     rerender();
@@ -78,11 +80,12 @@ describe("useTrackAnalyticsPageViews", () => {
     expect(mocks.trackEvent).toHaveBeenNthCalledWith(2, {
       type: "page_view",
       path: "/pending",
+      tenant: "/novari/",
     });
     expect(mocks.trackSearch).toHaveBeenCalledWith(
       "/pending",
       { q: "123" },
-      undefined,
+      "/novari/",
     );
   });
 });
