@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: fint-betaling-frontend
     app.kubernetes.io/instance: fint-betaling-frontend_bfk_no
-    app.kubernetes.io/version: sha-2ba9760-bfk-no
+    app.kubernetes.io/version: sha-4c4f32c-bfk-no
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: fint-core
     fintlabs.no/team: core
@@ -14,14 +14,14 @@ spec:
   port: 8000
   imagePullPolicy: Always
   orgId: bfk.no
-  image: ghcr.io/fintlabs/fint-betaling-frontend:sha-2ba9760-bfk-no
+  image: ghcr.io/fintlabs/fint-betaling-frontend:sha-4c4f32c-bfk-no
   env:
     - name: BASE_PATH
       value: /bfk
     - name: VITE_API_URL
       value: https://betaling.felleskomponent.no/bfk
     - name: VITE_ANALYTICS_URL
-      value: http://fint-analytics-frontend:3000
+      value: http://fint-analytics-frontend.fintlabs-no.svc.cluster.local:3000
   url:
     hostname: betaling.felleskomponent.no
     basePath: /bfk
