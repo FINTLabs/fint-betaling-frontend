@@ -1,9 +1,8 @@
 import {NovariApiManager} from "novari-frontend-components";
 
 const apiManager = new NovariApiManager({
-    baseUrl: import.meta.env.VITE_ANALYTICS_URL ?? "",
+    baseUrl: 'http://fint-analytics-frontend:3000',
 });
-
 
 
 class AnalyticsApi {
