@@ -36,11 +36,8 @@ export function SaveStep({
     const formData = new FormData();
     formData.append("actionType", "SAVE_INVOICES");
     onSendToFactoring(formData);
-    await AnalyticsApi.trackEvent({
-      type: "button_click",
-      path: "SaveStep",
-      element: "Save Button",
-    });
+    void AnalyticsApi.trackButtonClick("Save Button", "SaveStep");
+
   };
 
   return (
