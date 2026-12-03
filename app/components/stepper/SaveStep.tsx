@@ -4,7 +4,7 @@ import type { ICustomer } from "~/types/group";
 import type { ISelectedProduct } from "~/types/product";
 import { formatCurrency, formatPrice } from "~/utils/variousFormats";
 import { useState } from "react";
-// import AnalyticsApi from "~/api/AnalyticsApi";
+import AnalyticsApi from "~/api/AnalyticsApi";
 
 interface SaveStepProps {
   selectedRecipients: ICustomer[];
@@ -36,6 +36,11 @@ export function SaveStep({
     const formData = new FormData();
     formData.append("actionType", "SAVE_INVOICES");
     onSendToFactoring(formData);
+    await AnalyticsApi.trackEvent({
+      type: "button_click",
+      path: "SaveStep",
+      element: "Save Button",
+    });
   };
 
   return (
