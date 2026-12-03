@@ -55,7 +55,7 @@ describe("SaveStep", () => {
     expect(screen.getByText("price-3000")).toBeTruthy();
   });
 
-  it("sends the SAVE_INVOICES form action with analytics disabled", () => {
+  it("sends the SAVE_INVOICES form action and tracks the save click", () => {
     const onSendToFactoring = vi.fn();
     render(
       <SaveStep
@@ -67,7 +67,10 @@ describe("SaveStep", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "mock-next" }));
 
-    expect(mocks.trackButtonClick).not.toHaveBeenCalled();
+    expect(mocks.trackButtonClick).toHaveBeenCalledExactlyOnceWith(
+      "Save Button",
+      "SaveStep",
+    );
     const formData = onSendToFactoring.mock.calls[0]?.[0] as FormData;
     expect(formData.get("actionType")).toBe("SAVE_INVOICES");
   });
