@@ -43,6 +43,7 @@ class AnalyticsApi {
     }
 
     static async trackButtonClick(element: string, path: string, tenant?: string, meta?: unknown) {
+        tenant = import.meta.env.BASE_URL;
         return this.trackEvent({
             type: 'button_click',
             path,
