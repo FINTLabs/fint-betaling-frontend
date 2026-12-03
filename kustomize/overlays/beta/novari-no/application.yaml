@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: fint-betaling-frontend
     app.kubernetes.io/instance: fint-betaling-frontend_novari_no
-    app.kubernetes.io/version: latest
+    app.kubernetes.io/version: sha-e194050-novari-no
     app.kubernetes.io/component: frontend
     app.kubernetes.io/part-of: fint-core
     novari.no/team: core
@@ -19,7 +19,7 @@ spec:
   port: 8000
   imagePullPolicy: Always
   orgId: novari.no
-  image: ghcr.io/fintlabs/fint-betaling-frontend:latest-novari-no
+  image: ghcr.io/fintlabs/fint-betaling-frontend:sha-e194050-novari-no
   url:
     hostname: betaling-demo.felleskomponent.no
     basePath: /novari
