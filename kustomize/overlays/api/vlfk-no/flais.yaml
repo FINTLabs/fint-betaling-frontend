@@ -14,7 +14,7 @@ spec:
   port: 8000
   imagePullPolicy: Always
   orgId: vlfk.no
-  image: ghcr.io/fintlabs/fint-betaling-frontend:sha-2ba9760-vlfk-nono
+  image: ghcr.io/fintlabs/fint-betaling-frontend:sha-2ba9760-vlfk-no
   env:
     - name: BASE_PATH
       value: /vlfk
