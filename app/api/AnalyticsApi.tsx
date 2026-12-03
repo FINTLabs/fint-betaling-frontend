@@ -4,11 +4,8 @@ const apiManager = new NovariApiManager({
     baseUrl: '',
 });
 
-const apiActionManager = new NovariApiManager({
-    baseUrl: 'http://fint-analytics-frontend:3000',
-});
 
-const APP_NAME = 'fint-Elevfakturering';
+const APP_NAME = 'fint-elevfakturering';
 
 type TrackEventType = 'page_view' | 'button_click' | 'search' | 'error' | 'action';
 
@@ -32,30 +29,17 @@ class AnalyticsApi {
         };
     }
 
-    private static async sendEvent(
-        params: TrackEventParams,
-        manager: NovariApiManager = apiManager,
-        endpoint: string,
-    ) {
-        const functionName = `trackEvent:${params.type.replace('_', '-')}`;
 
-        return manager.call({
+    static async trackEvent(params: TrackEventParams) {
+        return apiManager.call({
             method: 'POST',
-            endpoint: endpoint,
-            functionName,
+            endpoint: `${import.meta.env.BASE_URL}_analytics/events`,
+            functionName: `trackEvent:${params.type.replace('_', '-')}`,
             body: this.createBody(params),
             additionalHeaders: {
                 'x-analytics-token': 'change-me',
             },
         });
-    }
-
-    static async trackEvent(params: TrackEventParams) {
-        return this.sendEvent(params, apiManager, `${import.meta.env.BASE_URL}_analytics/events`);
-    }
-
-    static async trackActionEvent(params: TrackEventParams) {
-        return this.sendEvent(params, apiActionManager, '/api/events');
     }
 
     static async trackButtonClick(element: string, path: string, tenant?: string, meta?: unknown) {
@@ -85,25 +69,6 @@ class AnalyticsApi {
         action?: string
     ) {
         return this.trackEvent({
-            type: 'error',
-            path,
-            tenant,
-            meta: {
-                message,
-                status: statusCode,
-                action,
-            },
-        });
-    }
-
-    static async trackActionError(
-        path: string,
-        message: string,
-        statusCode: number,
-        tenant?: string,
-        action?: string
-    ) {
-        return this.trackActionEvent({
             type: 'error',
             path,
             tenant,

@@ -119,7 +119,7 @@ export default function App() {
     selectedOrganization: IOrganisationUnit;
   }>();
 
-  useTrackAnalyticsPageViews(user?.organisation?.name || "unknown");
+  useTrackAnalyticsPageViews();
 
   const navigate = useNavigate();
 
