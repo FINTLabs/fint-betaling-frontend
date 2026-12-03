@@ -20,7 +20,7 @@ export async function action({ request }: ActionFunctionArgs) {
         body,
     });
 
-    return new Response(await upstream.text(), {
+    return new Response(upstream.body, {
         status: upstream.status,
         headers: {
             "content-type": upstream.headers.get("content-type") ?? "application/json",
