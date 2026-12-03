@@ -25,13 +25,13 @@ describe("AnalyticsApi", () => {
       },
     },
     {
-      name: "sends a button click with its tenant and metadata",
-      track: () => AnalyticsApi.trackButtonClick("save", "/ny", "novari", { step: 3 }),
+      name: "sends a button click with the base URL as its tenant and preserves metadata",
+      track: () => AnalyticsApi.trackButtonClick("save", "/ny", undefined, { step: 3 }),
       body: {
         type: "button_click",
         path: "/ny",
         element: "save",
-        tenant: "novari",
+        tenant: import.meta.env.BASE_URL,
         meta: { step: 3 },
       },
     },
