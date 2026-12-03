@@ -6,7 +6,7 @@ export const analyticsHandlers = [
     return HttpResponse.json({ ok: true }, { status: 200 });
   }),
   // AnalyticsApi posts to the React Router proxy on the app origin, not the backend API.
-  http.post("/_analytics/events", () => {
+  http.post(`${import.meta.env.BASE_URL}_analytics/events`, () => {
     return HttpResponse.json({ ok: true }, { status: 200 });
   }),
 ];
