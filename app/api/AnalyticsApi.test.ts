@@ -1,105 +1,103 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-
-const mocks = vi.hoisted(() => {
-  const callMock = vi.fn();
-  const managerCtorMock = vi.fn(function NovariApiManagerMock() {
-    return { call: callMock };
-  });
-  return { callMock, managerCtorMock };
-});
-
-vi.mock("novari-frontend-components", () => ({
-  NovariApiManager: mocks.managerCtorMock,
-}));
-
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AnalyticsApi from "./AnalyticsApi";
 
 describe("AnalyticsApi", () => {
   beforeEach(() => {
-    mocks.callMock.mockReset();
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 204 }));
   });
 
-  it("builds trackEvent request", async () => {
-    mocks.callMock.mockResolvedValueOnce({ ok: true });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
 
-    await AnalyticsApi.trackEvent({
-      type: "button_click",
-      path: "/claim-history",
-      element: "send-button",
-      tenant: "school.org",
-      meta: { section: "history" },
-    });
-
-    expect(mocks.callMock).toHaveBeenCalledWith({
-      method: "POST",
-      endpoint: "/_analytics/events",
-      functionName: "trackEvent",
+  it.each([
+    {
+      name: "sends a page view and fills in omitted fields",
+      track: () => AnalyticsApi.trackEvent({ type: "page_view", path: "/home" }),
+      url: "/api/events",
       body: {
-        app: "betaling",
-        type: "button_click",
-        path: "/claim-history",
-        element: "send-button",
-        tenant: "school.org",
-        meta: { section: "history" },
+        type: "page_view",
+        path: "/home",
+        element: null,
+        tenant: null,
+        meta: null,
       },
-      additionalHeaders: {
+    },
+    {
+      name: "sends a button click with its tenant and metadata",
+      track: () => AnalyticsApi.trackButtonClick("save", "/ny", "novari", { step: 3 }),
+      url: "/api/events",
+      body: {
+        type: "button_click",
+        path: "/ny",
+        element: "save",
+        tenant: "novari",
+        meta: { step: 3 },
+      },
+    },
+    {
+      name: "sends a search with its filters",
+      track: () => AnalyticsApi.trackSearch("/historikk", { status: "STORED" }, "novari"),
+      url: "/api/events",
+      body: {
+        type: "search",
+        path: "/historikk",
+        element: null,
+        tenant: "novari",
+        meta: { status: "STORED" },
+      },
+    },
+    {
+      name: "sends a browser error with the status and action",
+      track: () => AnalyticsApi.trackError("/ny", "Save failed", 500, "novari", "save"),
+      url: "/api/events",
+      body: {
+        type: "error",
+        path: "/ny",
+        element: null,
+        tenant: "novari",
+        meta: { message: "Save failed", status: 500, action: "save" },
+      },
+    },
+    {
+      name: "sends an action event to the internal analytics service",
+      track: () => AnalyticsApi.trackActionEvent({ type: "action", path: "/send", tenant: "novari" }),
+      url: "http://fint-analytics-frontend:3000/api/events",
+      body: {
+        type: "action",
+        path: "/send",
+        element: null,
+        tenant: "novari",
+        meta: null,
+      },
+    },
+    {
+      name: "sends an action error to the internal analytics service",
+      track: () => AnalyticsApi.trackActionError("/send", "Send failed", 502, "novari"),
+      url: "http://fint-analytics-frontend:3000/api/events",
+      body: {
+        type: "error",
+        path: "/send",
+        element: null,
+        tenant: "novari",
+        meta: { message: "Send failed", status: 502 },
+      },
+    },
+  ])("$name", async ({ track, url, body }) => {
+    await track();
+
+    expect(fetch).toHaveBeenCalledExactlyOnceWith(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
         "x-analytics-token": "change-me",
       },
+      body: expect.any(String),
     });
-  });
-
-  it("trackView delegates with page_view payload", async () => {
-    const spy = vi.spyOn(AnalyticsApi, "trackEvent").mockResolvedValueOnce({ ok: true } as never);
-
-    await AnalyticsApi.trackView("/home", "school.org");
-
-    expect(spy).toHaveBeenCalledWith({
-      type: "page_view",
-      path: "/home",
-      tenant: "school.org",
-    });
-  });
-
-  it("trackButtonClick delegates with button_click payload", async () => {
-    const spy = vi
-      .spyOn(AnalyticsApi, "trackEvent")
-      .mockResolvedValueOnce({ ok: true } as never);
-
-    await AnalyticsApi.trackButtonClick("save", "/claim-new", "school.org");
-
-    expect(spy).toHaveBeenCalledWith({
-      type: "button_click",
-      path: "/claim-new",
-      element: "save",
-      tenant: "school.org",
-    });
-  });
-
-  it("trackSearch delegates with search payload", async () => {
-    const spy = vi.spyOn(AnalyticsApi, "trackEvent").mockResolvedValueOnce({ ok: true } as never);
-
-    await AnalyticsApi.trackSearch("/claim-history", { query: "123" }, "school.org");
-
-    expect(spy).toHaveBeenCalledWith({
-      type: "search",
-      path: "/claim-history",
-      tenant: "school.org",
-      meta: { query: "123" },
-    });
-  });
-
-  it("trackError delegates with normalized error meta", async () => {
-    const spy = vi.spyOn(AnalyticsApi, "trackEvent").mockResolvedValueOnce({ ok: true } as never);
-
-    await AnalyticsApi.trackError({ path: "/claim-new", message: "boom", statusCode: 500 });
-
-    expect(spy).toHaveBeenCalledWith({
-      type: "error",
-      path: "/claim-new",
-      meta: {
-        message: "boom",
-        statusCode: 500,
-      },
+    const [, request] = vi.mocked(fetch).mock.calls[0];
+    expect(JSON.parse(String(request?.body))).toEqual({
+      app: "fint-Elevfakturering",
+      ...body,
     });
   });
 });
