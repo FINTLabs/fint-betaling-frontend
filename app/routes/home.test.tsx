@@ -35,7 +35,7 @@ describe("home dashboard", () => {
 
     render(<RouterProvider router={router} />);
 
-    expect(screen.getByText("Dashboard - Eksempelskolen")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Oversikt - Eksempelskolen" })).toBeTruthy();
     expect(screen.getAllByTitle(/^Henter/)).toHaveLength(3);
     expect(screen.getByText("Henter batchhistorikk …")).toBeTruthy();
 

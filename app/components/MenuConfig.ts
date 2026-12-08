@@ -6,7 +6,7 @@ export const footerLinks = [
 export const novariMenu = [
   {
     action: "/",
-    label: "Dashboard",
+    label: "Oversikt",
     description: "Oversikt over alle tilgjengelige tjenester",
     displayBox: false,
   },
