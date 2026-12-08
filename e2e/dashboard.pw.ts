@@ -12,15 +12,16 @@ test.beforeEach(async ({ page }) => {
 
 test("shows the dashboard for the selected school", async ({ page }) => {
   await expect(
-    page.getByRole("heading", { name: `Dashboard - ${me.organisationUnits[0].name}` }),
+    page.getByRole("heading", { name: `Oversikt - ${me.organisationUnits[0].name}` }),
   ).toBeVisible();
   await expect(page.getByText("Oversikt over ordrer og aktivitet")).toBeVisible();
 });
 
-test("shows the application name in the header", async ({ page }) => {
+test("shows the application name and overview menu item in the header", async ({ page }) => {
   const header = page.locator('[data-cy="novari-header"]');
 
   await expect(header.getByRole("heading", { name: "FINT Elevfakturering" })).toBeVisible();
+  await expect(header.getByRole("button", { name: "Oversikt", exact: true })).toBeVisible();
 });
 
 test("shows the order counts in their dashboard cards", async ({ page }) => {

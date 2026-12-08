@@ -46,7 +46,7 @@ export default function Home() {
   return (
     <VStack gap="space-24">
       <PageHeader
-        title={`Dashboard - ${selectedOrg.name}`}
+        title={`Oversikt - ${selectedOrg.name}`}
         description="Oversikt over ordrer og aktivitet"
       />
       <HomeDashboard key={selectedOrg.organisationNumber} />

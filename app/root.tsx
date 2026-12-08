@@ -29,7 +29,6 @@ import {useTrackAnalyticsPageViews} from "~/hooks/useTrackAnalyticsPageViews";
 import {cspReportOnly} from "~/utils/csp";
 import {ClaimBatchProvider} from "~/components/ClaimBatchStatus";
 
-//TODO: Clean up console.log lines
 export const links: Route.LinksFunction = () => [
   { rel: "stylesheet", href: akselHref, as: "style" }, // Aksel first
   { rel: "stylesheet", href: themeHref, as: "style" }, // novari-theme.css
