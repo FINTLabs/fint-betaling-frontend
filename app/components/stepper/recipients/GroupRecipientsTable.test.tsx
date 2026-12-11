@@ -83,6 +83,9 @@ describe("GroupRecipientsTable", () => {
     fireEvent.click(screen.getByRole("button", { name: "apply-group-selection" }));
 
     expect(onToggleGroup).toHaveBeenCalledWith(group, true);
-    expect(onToggleRecipient).toHaveBeenCalledWith(customer, true);
+    expect(onToggleRecipient).toHaveBeenCalledWith(
+      { ...customer, customerClass: group.name },
+      true,
+    );
   });
 });

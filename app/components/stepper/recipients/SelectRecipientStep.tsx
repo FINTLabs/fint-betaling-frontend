@@ -112,9 +112,9 @@ export function SelectRecipientStep({
     } else {
       setSelectedRecipients((prev) => {
         const existingIds = prev.map((r) => r.id);
-        const newCustomers = group.customers.filter(
-          (c) => !existingIds.includes(c.id),
-        );
+        const newCustomers = group.customers
+            .filter((customer) => !existingIds.includes(customer.id))
+            .map((customer) => ({ ...customer, customerClass: group.name }));
         return [...prev, ...newCustomers];
       });
     }

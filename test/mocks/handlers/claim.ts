@@ -39,7 +39,10 @@ export const claimHandlers = [
     );
   }),
 
-  http.post(`${API_URL}/api/claim`, () => {
+  http.post(`${API_URL}/api/claim`, async ({ request }) => {
+    const payload = await request.json();
+    console.log("SAVE CLAIM PAYLOAD:", JSON.stringify(payload, null, 2));
+
     return HttpResponse.json([{ orderNumber: 3001, claimStatus: "STORED" }]);
   }),
 
