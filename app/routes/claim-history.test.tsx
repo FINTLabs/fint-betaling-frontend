@@ -35,6 +35,7 @@ vi.mock("~/api/ClaimApi", () => ({
 
 vi.mock("@navikt/ds-react", () => ({
   Box: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  HGrid: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   HStack: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   Loader: () => <div />,
   Spacer: () => <div />,
