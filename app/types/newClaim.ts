@@ -22,6 +22,7 @@ export interface INewClaimOrderItem {
 export interface INewClaimCustomer {
     id: string;
     name: string;
+    customerClass: string | null;
 }
 
 export interface INewClaimOrganisationUnit {

@@ -60,7 +60,10 @@ export function SaveStep({
                 {selectedRecipients
                   .slice(0, showFullList ? selectedRecipients.length : 5)
                   .map((recipient) => (
-                    <List.Item key={recipient.id}>{recipient.name}</List.Item>
+                      <List.Item key={recipient.id}>
+                        {recipient.name}
+                        {recipient.customerClass && ` (${recipient.customerClass})`}
+                      </List.Item>
                   ))}
                 {selectedRecipients.length > 5 && (
                   <Button

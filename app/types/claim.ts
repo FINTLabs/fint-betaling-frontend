@@ -20,6 +20,7 @@ export interface IClaim {
   originalAmountDue: number; // Amount in øre
   requestedNumberOfDaysToPaymentDeadline: number | null;
   customerName: string;
+  customerClass?:string | null;
   createdByEmployee: string;
   organisationUnit: IOrganisationUnit;
   principalCode: string;

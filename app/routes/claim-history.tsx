@@ -1,4 +1,4 @@
-import {Box, HStack, Loader, Search, Spacer, VStack} from "@navikt/ds-react";
+import {Box, HGrid, HStack, Loader, Search, Spacer, VStack} from "@navikt/ds-react";
 import React, {useEffect, useMemo, useState} from "react";
 import type {IClaim} from "~/types/claim";
 import {PageHeader} from "~/components/PageHeader";
@@ -115,22 +115,25 @@ export default function ClaimHistory() {
   const [page, setPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(100);
   const [orderIdSearch, setOrderIdSearch] = useState("");
+  const [customerClassSearch, setCustomerClassSearch] = useState("");
 
   const filteredClaimHistory = useMemo(() => {
-    const query = orderIdSearch.trim();
-    if (!query) {
-      return claimHistory;
-    }
+    const orderQuery = orderIdSearch.trim();
+    const classQuery = customerClassSearch.trim().toLocaleLowerCase("nb-NO");
 
-    return claimHistory.filter((order) =>
-      order.orderNumber.toString().includes(query),
+    return claimHistory.filter(
+        (order) =>
+            String(order.orderNumber).includes(orderQuery) &&
+            (order.customerClass ?? "")
+                .toLocaleLowerCase("nb-NO")
+                .includes(classQuery),
     );
-  }, [claimHistory, orderIdSearch]);
+  }, [claimHistory, orderIdSearch, customerClassSearch]);
 
   useEffect(() => {
     setPage(1);
     setSelectedOrderIds([]);
-  }, [orderIdSearch, claimHistory]);
+  }, [claimHistory, orderIdSearch, customerClassSearch]);
 
   // SelectAndPaging
   const totalPages = Math.ceil(filteredClaimHistory.length / rowsPerPage);
@@ -212,6 +215,7 @@ export default function ClaimHistory() {
     });
   };
 
+  console.log("ALL CLAIMS", claimHistory[0])
   return (
     <VStack gap="space-6">
       <PageHeader
@@ -242,8 +246,20 @@ export default function ClaimHistory() {
         )}
       </HStack>
 
-      <Box padding={"space-16"}>
+      <Box paddingBlock={"space-16"}>
         <form role="search" onSubmit={(e) => e.preventDefault()}>
+          <HGrid columns="repeat(auto-fit, minmax(min(100%, 14rem), 1fr))"
+                 gap="space-16"
+                 align="end"
+                 style={{ maxWidth: "44rem" }}>
+          <Search
+              label="Søk på gruppenavn"
+              variant="secondary"
+              size="small"
+              value={customerClassSearch}
+              onChange={setCustomerClassSearch}
+              placeholder="Søk på gruppenavn"
+          />
           <Search
             label="Søk på ordrenummer"
             variant="secondary"
@@ -252,7 +268,7 @@ export default function ClaimHistory() {
             onChange={setOrderIdSearch}
             placeholder="Søk på ordrenummer"
             // htmlSize={20}
-          />
+          /></HGrid>
         </form>
       </Box>
 
@@ -275,10 +291,8 @@ export default function ClaimHistory() {
             isBatchRunning={isBatchRunning}
             emptyMessage={
               claimHistory.length === 0
-                ? "Ingen ordrer funnet"
-                : orderIdSearch.trim()
-                  ? "Ingen ordrer matcher ordrenummeret"
-                : "Ingen ordrer tilgjengelig"
+                  ? "Ingen ordrer funnet"
+                  : "Ingen ordrer matcher søket"
             }
           />
 

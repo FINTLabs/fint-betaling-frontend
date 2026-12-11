@@ -39,3 +39,26 @@ test("shows the mocked product after selecting a recipient group", async ({ page
 
   await expect(page.getByRole("cell", { name: product.description, exact: true })).toBeVisible();
 });
+
+test("includes the recipient group when saving a claim", async ({ page }) => {
+  const group = teachingGroups[0];
+  const [customer] = group.customers;
+  const [product] = principals.lineitems;
+
+  await page.getByRole("checkbox", { name: `Velg ${group.name}`, exact: true }).check();
+  await page.getByRole("button", { name: "Videre til produktvalg" }).click();
+  await page.getByRole("checkbox", { name: `Velg ${product.description}`, exact: true }).check();
+  await page.getByRole("button", { name: "Videre til lagre" }).click();
+
+  const saveRequest = page.waitForRequest((request) => {
+    const fields = new URLSearchParams(request.postData() ?? "");
+    return request.method() === "POST" && fields.get("actionType") === "SAVE_INVOICES";
+  });
+  await page.getByRole("button", { name: "Lagre betaling", exact: true }).click();
+
+  const fields = new URLSearchParams((await saveRequest).postData() ?? "");
+  expect(JSON.parse(fields.get("newClaim") ?? "{}").customers).toEqual([
+    { ...customer, customerClass: group.name },
+  ]);
+  await expect(page).toHaveURL(/\/send$/);
+});

@@ -74,6 +74,7 @@ export function ClaimHistoryTable({
             <Table.HeaderCell>Status</Table.HeaderCell>
             <Table.HeaderCell>Navn</Table.HeaderCell>
             <Table.HeaderCell>Skole</Table.HeaderCell>
+            <Table.HeaderCell>Gruppenavn</Table.HeaderCell>
             <Table.HeaderCell>Ansatt</Table.HeaderCell>
             <Table.HeaderCell>Ordrenummer</Table.HeaderCell>
             <Table.HeaderCell>Faktura</Table.HeaderCell>
@@ -94,7 +95,7 @@ export function ClaimHistoryTable({
                 {/* Batch header row */}
                 <Table.Row>
                   <Table.DataCell
-                    colSpan={9}
+                    colSpan={10}
                     style={{
                       padding: "0.75rem 1rem",
                       borderTop:
@@ -171,6 +172,7 @@ export function ClaimHistoryTable({
                       <Table.DataCell>
                         {order.organisationUnit.name}
                       </Table.DataCell>
+                      <Table.DataCell>{order.customerClass?.trim() || "–"}</Table.DataCell>
                       <Table.DataCell>
                         {order.createdByEmployee || "-"}
                       </Table.DataCell>

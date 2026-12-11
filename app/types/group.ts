@@ -1,6 +1,7 @@
 export type ICustomer = {
   id: string;
   name: string;
+  customerClass?: string;
 };
 
 export type IClassGroup = {
