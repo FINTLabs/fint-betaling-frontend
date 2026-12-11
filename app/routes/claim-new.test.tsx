@@ -1,4 +1,5 @@
 import React from "react";
+import type { ICustomer } from "~/types/group";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ClaimNew, { action, loader } from "./claim-new";
@@ -72,11 +73,14 @@ vi.mock("~/components/stepper/recipients/SelectRecipientStep", () => ({
     setSelectedRecipients,
     onNext,
   }: {
-    setSelectedRecipients: (value: Array<{ id: string; name: string }>) => void;
+    setSelectedRecipients: (value: ICustomer[]) => void;
     onNext: () => void;
   }) => (
     <div>
-      <button onClick={() => setSelectedRecipients([{ id: "r1", name: "Recipient 1" }])}>
+      <button onClick={() => setSelectedRecipients([
+        { id: "r1", name: "Recipient 1", customerClass: "Math 101" },
+        { id: "r2", name: "Recipient 2" },
+      ])}>
         set-recipients
       </button>
       <button onClick={onNext}>to-step-2</button>
@@ -195,14 +199,18 @@ describe("claim-new action", () => {
   });
 
   it("redirects to /send after successful save", async () => {
+    const claimBody = JSON.stringify({
+      customers: [{ id: "r1", name: "Recipient 1", customerClass: "Math 101" }],
+    });
     const formData = new FormData();
     formData.append("actionType", "SAVE_INVOICES");
     formData.append("selectedOrg", "school.org");
-    formData.append("newClaim", '{"x":1}');
+    formData.append("newClaim", claimBody);
     mocks.createClaim.mockResolvedValue({ success: true });
 
     const response = await action(actionRequest(formData));
 
+    expect(mocks.createClaim).toHaveBeenCalledWith(expect.any(Request), "school.org", claimBody);
     expect(response).toBeInstanceOf(Response);
     expect((response as Response).headers.get("Location")).toBe("/send");
   });
@@ -247,7 +255,10 @@ describe("ClaimNew component", () => {
     const newClaimRaw = submittedFormData.get("newClaim");
     expect(typeof newClaimRaw).toBe("string");
     const newClaim = JSON.parse(String(newClaimRaw));
-    expect(newClaim.customers).toEqual([{ id: "r1", name: "Recipient 1" }]);
+    expect(newClaim.customers).toEqual([
+      { id: "r1", name: "Recipient 1", customerClass: "Math 101" },
+      { id: "r2", name: "Recipient 2", customerClass: null },
+    ]);
     expect(newClaim.orderItems[0].itemCode).toBe("p1");
     expect(newClaim.organisationUnit.organisationNumber).toBe("school-1");
   });

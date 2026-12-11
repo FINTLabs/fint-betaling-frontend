@@ -153,6 +153,26 @@ describe("ClaimHistoryTable", () => {
     expect(screen.getAllByText("currency-1000").length).toBeGreaterThan(0);
   });
 
+  it("displays the group name and a fallback for older orders", () => {
+    render(
+      <ClaimHistoryTable
+        claims={[
+          makeClaim({ customerClass: "Math 101" }),
+          makeClaim({ orderNumber: 102 }),
+        ]}
+        selectedClaimIds={[]}
+        onSelectAll={vi.fn()}
+        onSelectClaim={vi.fn()}
+        allSelected={false}
+        someSelected={false}
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Gruppenavn" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "Math 101" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "–" })).toBeTruthy();
+  });
+
   it("only allows selectable rows to trigger row selection", () => {
     const onSelectClaim = vi.fn();
     render(

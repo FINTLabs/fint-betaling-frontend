@@ -131,7 +131,12 @@ describe("SelectRecipientStep", () => {
     fireEvent.click(screen.getByRole("button", { name: "toggle-group" }));
     fireEvent.click(screen.getByRole("button", { name: "upload-file" }));
 
-    expect(setSelectedRecipients).toHaveBeenCalled();
+    const updateRecipients = setSelectedRecipients.mock.calls[0][0];
+    const existingRecipient = { id: "s1", name: "Selected" };
+    expect(updateRecipients([existingRecipient])).toEqual([
+      existingRecipient,
+      { id: "c1", name: "Ada", customerClass: "1A" },
+    ]);
     expect(mocks.sendFile).toHaveBeenCalledWith(
       "school.org",
       expect.objectContaining({ name: "people.csv" }),

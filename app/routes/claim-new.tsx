@@ -153,12 +153,11 @@ export default function ClaimNew() {
       };
     });
 
-    const customers = selectedRecipients.map((customer) => {
-      return {
-        id: customer.id,
-        name: customer.name,
-      };
-    });
+    const customers = selectedRecipients.map((customer) => ({
+      id: customer.id,
+      name: customer.name,
+      customerClass: customer.customerClass ?? null,
+    }));
 
     const newClaim: INewClaim = {
       orderItems: orderItems,

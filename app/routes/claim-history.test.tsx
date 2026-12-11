@@ -163,7 +163,7 @@ const actionRequest = (formData: FormData) =>
     context: {},
   }) as never;
 
-const makeClaim = (orderNumber: number, claimStatus: string) =>
+const makeClaim = (orderNumber: number, claimStatus: string, customerClass?: string) =>
   ({
     orderNumber,
     claimStatus,
@@ -175,6 +175,7 @@ const makeClaim = (orderNumber: number, claimStatus: string) =>
     originalAmountDue: 1000,
     requestedNumberOfDaysToPaymentDeadline: null,
     customerName: "A",
+    customerClass,
     createdByEmployee: "B",
     organisationUnit: { organisationNumber: "school-1", name: "School 1" },
     principalCode: "P",
@@ -497,7 +498,36 @@ describe("ClaimHistory component", () => {
     fireEvent.change(screen.getByLabelText("Søk på ordrenummer"), {
       target: { value: "999" },
     });
-    expect(screen.getByText("Ingen ordrer matcher ordrenummeret")).toBeTruthy();
+    expect(screen.getByText("Ingen ordrer matcher søket")).toBeTruthy();
+  });
+
+  it("combines group-name and order-number searches", () => {
+    mocks.ordersFetcher.mockReturnValue({
+      state: "idle",
+      load: mocks.loadOrders,
+      data: makeOrdersData([
+        makeClaim(123, "STORED", "Math 101"),
+        makeClaim(456, "STORED", "1A"),
+        makeClaim(789, "STORED"),
+      ]),
+    });
+
+    render(<ClaimHistory />);
+    fireEvent.click(screen.getByText("select-123"));
+    expect(screen.getByText("selectedCount:1")).toBeTruthy();
+
+    const groupSearch = screen.getByLabelText("Søk på gruppenavn");
+    fireEvent.change(groupSearch, { target: { value: "  mAtH  " } });
+    expect(screen.getByText("tableClaims:1")).toBeTruthy();
+    expect(screen.getByText("selectedCount:0")).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText("Søk på ordrenummer"), {
+      target: { value: "456" },
+    });
+    expect(screen.getByText("tableClaims:0")).toBeTruthy();
+
+    fireEvent.change(groupSearch, { target: { value: "" } });
+    expect(screen.getByText("tableClaims:1")).toBeTruthy();
   });
 
   it.each([

@@ -21,30 +21,33 @@ test("shows a pending order from the stored claims fixture", async ({ page }) =>
   const orderNumber = String(storedClaims[0].orderNumber);
 
   await expect(page.getByRole("cell", { name: orderNumber, exact: true })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Gruppenavn", exact: true })).toBeVisible();
+  await expect(page.getByRole("cell", { name: storedClaims[0].customerClass!, exact: true })).toBeVisible();
 });
 
 test("disables the send button when no orders are selected", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send ordre til fakturering" })).toBeDisabled();
 });
 
-test("locks the page while the mock batch runs and shows the final count", async ({ page }) => {
+test("locks order selection while the mock batch runs and unlocks it on completion", async ({ page }) => {
   await page.waitForFunction(() => Reflect.get(window, "__mswReady") === true);
   const sendButton = page.getByRole("button", { name: "Send ordre til fakturering" });
+  const orderCheckbox = page.getByRole("checkbox", { name: `Velg ${storedClaims[0].orderNumber}` });
   await expect(async () => {
-    await page.getByRole("checkbox", { name: `Velg ${storedClaims[0].orderNumber}` }).check();
+    await orderCheckbox.check();
     await expect(sendButton).toBeEnabled({ timeout: 500 });
   }).toPass({ timeout: 5_000 });
   await sendButton.click();
 
-  const dialog = page.getByRole("dialog", { name: "Sender ordrer til fakturering" });
-  const progress = dialog.getByRole("progressbar", { name: "Behandlede ordrer" });
-  await expect(dialog.getByText("0 av 1 sendt · 0 feilet")).toBeVisible();
+  const statusHeading = page.getByRole("heading", { name: "Status for sending" });
+  const progress = page.getByRole("progressbar", { name: "Behandlede ordrer" });
+  await expect(statusHeading).toBeVisible();
+  await expect(page.getByText("0 av 1 sendt · 0 feilet")).toBeVisible();
   await expect(progress).toHaveAttribute("aria-valuenow", "0");
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeVisible();
+  await expect(sendButton).toBeDisabled();
+  await expect(orderCheckbox).toBeDisabled();
 
-  await expect(dialog.getByText("1 av 1 sendt · 0 feilet")).toBeVisible({ timeout: 15_000 });
-  await expect(progress).toHaveAttribute("aria-valuenow", "1");
-  await dialog.getByRole("button", { name: "Lukk", exact: true }).last().click();
-  await expect(dialog).toBeHidden();
+  await expect(statusHeading).toBeHidden({ timeout: 15_000 });
+  await expect(orderCheckbox).toBeEnabled();
+  await expect(orderCheckbox).not.toBeChecked();
 });

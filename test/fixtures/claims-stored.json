@@ -12,6 +12,7 @@
     "requestedNumberOfDaysToPaymentDeadline": null,
     "customerId": "cust-2",
     "customerName": "Test Student",
+    "customerClass": "Math 101",
     "createdByEmployeeNumber": "12345",
     "organisationUnit": {
       "organisationNumber": "313131313",

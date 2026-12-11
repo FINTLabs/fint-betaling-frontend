@@ -81,7 +81,10 @@ export function GroupRecipientsTable({
                               customer.id,
                             );
                             if (wasSelected !== isNowSelected) {
-                              onToggleRecipient(customer, isNowSelected);
+                              onToggleRecipient(
+                                  { ...customer, customerClass: group.name },
+                                  isNowSelected,
+                              );
                             }
                           });
                         }}
