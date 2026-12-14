@@ -120,7 +120,7 @@ jobs:
           use-kubelogin: 'true'
 
       - name: Deploy to ${{ env.CLUSTER_NAME }}
-        uses: azure/k8s-deploy@v7.0.0
+        uses: azure/k8s-deploy@v7.0.1
         with:
           manifests: ${{ steps.bake.outputs.manifestsBundle }}
           images: |
