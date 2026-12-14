@@ -164,7 +164,7 @@ jobs:
           fi
 
       - name: Deploy
-        uses: azure/k8s-deploy@v7.0.0
+        uses: azure/k8s-deploy@v7.0.1
         with:
           action: deploy
           manifests: ${{ steps.bake.outputs.manifestsBundle }}
